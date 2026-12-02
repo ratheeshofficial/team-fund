@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cricket Team Fund</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f6f2;
+      --card: #fff;
+      --tx: #1b2a1f;
+      --mut: #6a7a6e;
+      --ac: #1f7a46;
+      --acx: #fff;
+      --bd: #dfe5dc;
+      --bad: #c0392b;
+      --ok: #1f7a46;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px)
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #121a15;
+        --card: #1b2620;
+        --tx: #e8efe9;
+        --mut: #9aab9e;
+        --ac: #4cc27f;
+        --acx: #0b1a11;
+        --bd: #2c3a31;
+        --bad: #ff7b6b;
+        --ok: #4cc27f
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121a15;
+      --card: #1b2620;
+      --tx: #e8efe9;
+      --mut: #9aab9e;
+      --ac: #4cc27f;
+      --acx: #0b1a11;
+      --bd: #2c3a31;
+      --bad: #ff7b6b;
+      --ok: #4cc27f
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--tx);
+      font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 90px
+    }
+
+    .w {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px
+    }
+
+    h1 {
+      font-size: 18px;
+      margin: 4px 0 10px
+    }
+
+    h2 {
+      font-size: 15px;
+      margin: 18px 0 8px
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      position: sticky;
+      top: env(safe-area-inset-top, 0px);
+      background: var(--bg);
+      padding: 6px 0;
+      z-index: 5
+    }
+
+    .tabs button {
+      flex: 1;
+      padding: 9px 4px;
+      border: 1px solid var(--bd);
+      background: var(--card);
+      color: var(--tx);
+      border-radius: 10px;
+      font-size: 14px
+    }
+
+    .tabs button.on {
+      background: var(--ac);
+      color: var(--acx);
+      border-color: var(--ac);
+      font-weight: 600
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px
+    }
+
+    .big {
+      font-size: 32px;
+      font-weight: 700
+    }
+
+    .mut {
+      color: var(--mut);
+      font-size: 13px
+    }
+
+    .g2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--bd)
+    }
+
+    .line:last-child {
+      border: 0
+    }
+
+    input:not([type=checkbox]) {
+      font: inherit;
+      color: var(--tx);
+      background: var(--bg);
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      padding: 8px;
+      min-width: 0
+    }
+
+    input[type=number] {
+      width: 70px;
+      text-align: right
+    }
+
+    input[type=checkbox] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--ac);
+      flex: none
+    }
+
+    .nm {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0
+    }
+
+    .nm>span {
+      display: flex;
+      flex-direction: column;
+      min-width: 0
+    }
+
+    .pr.off .nm {
+      opacity: .8
+    }
+
+    .dash {
+      text-align: center;
+      color: var(--mut)
+    }
+
+    input.t {
+      flex: 1;
+      width: auto;
+      text-align: left
+    }
+
+    button.b {
+      background: var(--ac);
+      color: var(--acx);
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font: inherit;
+      font-weight: 600
+    }
+
+    button.s {
+      background: transparent;
+      color: var(--ac);
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font: inherit
+    }
+
+    button.x {
+      background: transparent;
+      color: var(--bad);
+      border: 1px solid var(--bd);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font: inherit
+    }
+
+    .hd,
+    .pr {
+      display: grid;
+      grid-template-columns: 1fr 70px 96px 70px;
+      gap: 6px;
+      align-items: center
+    }
+
+    .hd {
+      font-size: 12px;
+      color: var(--mut);
+      padding: 0 0 4px
+    }
+
+    .pr {
+      padding: 6px 0;
+      border-bottom: 1px solid var(--bd)
+    }
+
+    .pr input[type=number] {
+      width: 100%
+    }
+
+    .st {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    .st button {
+      width: 28px;
+      height: 32px;
+      border: 1px solid var(--bd);
+      background: var(--bg);
+      color: var(--tx);
+      border-radius: 8px;
+      font-size: 16px;
+      padding: 0
+    }
+
+    .bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--card);
+      border-top: 1px solid var(--bd);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px))
+    }
+
+    .bar>div {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px
+    }
+
+    .neg {
+      color: var(--bad)
+    }
+
+    .pos {
+      color: var(--ok)
+    }
+
+    #stat {
+      font-size: 12px;
+      color: var(--mut);
+      float: right;
+      margin-top: 6px
+    }
+
+    .row2 {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px
+    }
+
+    details summary {
+      cursor: pointer
+    }
+  </style>
+</head>
+
+<body>
+  <div class="w">
+    <span id="stat"></span>
+    <h1>🏏 Cricket Team Fund</h1>
+    <div class="tabs" id="tabs"></div>
+    <div id="app"></div>
+  </div>
+  <div class="bar" id="bar" hidden></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    var S, D, tab = 'home', saveMsg = '';
+    var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) };
+    var R = function (n) { n = Math.round(+n || 0); return (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN') };
+    var uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+    var today = function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
+    var fd = function (s) { var d = new Date(s + 'T00:00:00'); return isNaN(d) ? s : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) };
+
+    function seed() {
+      var P = [['Alwin', 20, 0], ['Rohith', 100, 0], ['Naghul', 20, 0], ['Magesh', 40, 0], ['Ratheesh', 100, 0], ['Rankesh', 80, 0], ['Vicky', 40, 120], ['Deepen', 20, 20], ['Sekar', 40, 40], ['Rajendran', 40, 40], ['Jenish', 40, 40], ['Ajay', 40, 40], ['Sivanesh', 40, 40], ['Sree', 0, 0]];
+      return {
+        v: 1, fee: 10, weekly: 20, opening: 4656, openingDate: '2026-11-22',
+        players: P.map(function (p) { return { id: uid(), name: p[0], rate: p[1], pend: p[2] } }),
+        sessions: [],
+        dues: [['Kandhi colony', 1200], ['Aathikaatuvilai', 400], ['Gilli Tamilans', 400]].map(function (d) { return { id: uid(), name: d[0], amt: d[1], got: '' } })
+      };
+    }
+    function norm() { if (S && (S.weekly == null || S.weekly === '')) S.weekly = 20 }
+    function pendOf(p) { var t = +p.pend || 0; S.sessions.forEach(function (s) { var r = s.rows[p.id]; if (r) t += (r.due || 0) + (r.ducks || 0) * S.fee - (r.paid || 0) }); return t }
+    function sessNet(s) { var c = 0, x = 0, i = 0; for (var k in s.rows) c += s.rows[k].paid || 0; (s.inc || []).forEach(function (a) { i += +a.amt || 0 }); (s.exp || []).forEach(function (a) { x += +a.amt || 0 }); return { c: c, i: i, x: x, net: c + i - x } }
+    function cash() { var t = +S.opening || 0; S.sessions.forEach(function (s) { t += sessNet(s).net }); S.dues.forEach(function (d) { if (d.got) t += +d.amt || 0 }); return t }
+
+    var CF = function () { try { return JSON.parse(localStorage.getItem('cf_cfg') || 'null') } catch (x) { return null } };
+    var hdr = function (c, extra) { var h = { apikey: c.k, Authorization: 'Bearer ' + c.k }; for (var k in extra) h[k] = extra[k]; return h };
+    async function cloudGet(c) { var r = await fetch(c.u + '/rest/v1/fund?id=eq.main&select=data', { headers: hdr(c) }); if (!r.ok) throw 1; var a = await r.json(); return a[0] ? a[0].data : null }
+    async function cloudSet(c) { var r = await fetch(c.u + '/rest/v1/fund', { method: 'POST', headers: hdr(c, { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates' }), body: JSON.stringify({ id: 'main', data: S }) }); if (!r.ok) throw 1 }
+    function dlFile(name, data, type) { var b = new Blob([data], { type: type }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove() }, 500) }
+    async function load() {
+      var got = null, c = CF();
+      if (c) { try { got = await cloudGet(c) } catch (x) { saveMsg = '⚠ Cloud not reachable' } }
+      if (!got) { try { var t = localStorage.getItem('cricketfund'); if (t) got = JSON.parse(t) } catch (x) { } }
+      S = got || seed();
+      norm();
+      if (!got) save();
+      render();
+    }
+    async function save() {
+      try { localStorage.setItem('cricketfund', JSON.stringify(S)) } catch (x) { }
+      var c = CF();
+      if (c) { try { await cloudSet(c); saveMsg = '✓ Saved to cloud' } catch (x) { saveMsg = '⚠ Cloud failed – saved on device' } }
+      else saveMsg = 'Saved on this device only';
+      var el = document.getElementById('stat'); if (el) el.textContent = saveMsg;
+    }
+
+    function blankRow(pid) { return { pid: pid, came: false, due: 0, ducks: 0, paid: 0, dueAuto: true } }
+    function applyCame(r, on) {
+      r.came = !!on;
+      r.dueAuto = true;
+      r.ducks = 0;
+      r.due = r.came ? (+S.weekly || 0) : 0;
+      r.paid = 0;
+    }
+    function newDraft() { D = { date: today(), rows: S.players.map(function (p) { return blankRow(p.id) }), exp: [], inc: [] } }
+    function syncDraft() {
+      if (!D) newDraft();
+      var by = {}; D.rows.forEach(function (r) { by[r.pid] = r });
+      D.rows = S.players.map(function (p) {
+        var r = by[p.id] || blankRow(p.id);
+        if (r.dueAuto == null) r.dueAuto = true;
+        if (r.came && r.dueAuto) r.due = +S.weekly || 0;
+        return r;
+      });
+    }
+    function render() {
+      norm();
+      var T = [['home', 'Home'], ['week', 'New week'], ['hist', 'History'], ['ppl', 'Setup']];
+      document.getElementById('tabs').innerHTML = T.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (tab == t[0] ? 'on' : '') + '">' + t[1] + '</button>' }).join('');
+      var f = { home: vHome, week: vWeek, hist: vHist, ppl: vPpl }[tab];
+      document.getElementById('app').innerHTML = f();
+      document.getElementById('bar').hidden = tab != 'week';
+      if (tab == 'week') totals();
+      document.getElementById('stat').textContent = saveMsg;
+    }
+
+    function vHome() {
+      var pend = S.players.map(function (p) { return { n: p.name, v: pendOf(p) } }).filter(function (x) { return x.v != 0 }).sort(function (a, b) { return b.v - a.v });
+      var owe = pend.reduce(function (a, b) { return a + b.v }, 0);
+      var recv = S.dues.filter(function (d) { return !d.got }).reduce(function (a, d) { return a + (+d.amt || 0) }, 0);
+      var last = S.sessions[S.sessions.length - 1];
+      var h = '<div class="card"><div class="mut">Team cash in hand</div><div class="big">' + R(cash()) + '</div><div class="mut">Opening ' + R(S.opening) + ' on ' + fd(S.openingDate) + '</div><div class="row2"><button class="b" data-act="pdf">📄 Export PDF report</button></div></div>';
+      h += '<div class="g2"><div class="card"><div class="mut">Players owe</div><div class="big" style="font-size:22px">' + R(owe) + '</div></div><div class="card"><div class="mut">Teams owe us</div><div class="big" style="font-size:22px">' + R(recv) + '</div></div></div>';
+      if (last) { var n = sessNet(last); h += '<div class="card"><div class="mut">Last week · ' + fd(last.date) + '</div><div>Collected ' + R(n.c + n.i) + ' · Spent ' + R(n.x) + ' · <b class="' + (n.net < 0 ? 'neg' : 'pos') + '">Net ' + R(n.net) + '</b></div></div>' }
+      h += '<h2>Pending from players</h2><div class="card">' + (pend.length ? pend.map(function (x) { return '<div class="line"><span>' + e(x.n) + '</span><b class="' + (x.v > 0 ? 'neg' : 'pos') + '">' + (x.v > 0 ? R(x.v) : 'advance ' + R(-x.v)) + '</b></div>' }).join('') : '<span class="mut">Nobody owes anything 🎉</span>') + '</div>';
+      h += '<h2>Money to receive from other teams</h2><div class="card">' + S.dues.map(function (d) { return '<div class="line"><span>' + e(d.name) + ' <b>' + R(d.amt) + '</b>' + (d.got ? '<div class="mut">received ' + fd(d.got) + '</div>' : '') + '</span>' + (d.got ? '<button class="s" data-act="undue" data-id="' + d.id + '">Undo</button>' : '<button class="s" data-act="gotdue" data-id="' + d.id + '">Received</button>') + '</div>' }).join('') +
+        '<div class="row2"><input class="t" id="dn" placeholder="Team name"><input type="number" id="da" inputmode="numeric" placeholder="₹"><button class="s" data-act="adddue">Add</button></div></div>';
+      return h;
+    }
+
+    function vWeek() {
+      syncDraft();
+      var h = '<div class="card"><label class="mut">Match date</label> <input type="date" id="dd" value="' + D.date + '"></div>';
+      h += '<div class="mut" style="margin:-4px 2px 8px">Tick who came (defaults to ' + R(S.weekly) + ' Santha, ₹0 Paid). Any unpaid Santha or Duck fine is added to Pending from players.</div>';
+      h += '<div class="row2" style="margin-top:0"><button class="s" data-act="allc">All came</button><button class="s" data-act="nonec">None</button></div>';
+      h += '<div class="card"><div class="hd"><span>Came</span><span>Santha</span><span>Ducks (₹' + S.fee + ')</span><span>Paid</span></div>';
+      D.rows.forEach(function (r, i) {
+        var p = S.players.find(function (x) { return x.id == r.pid }); if (!p) return;
+        h += '<div class="pr' + (r.came ? '' : ' off') + '"><label class="nm"><input type="checkbox" data-i="' + i + '" data-k="came"' + (r.came ? ' checked' : '') + '><span>' + e(p.name) + '<span class="mut" id="pe' + i + '"></span></span></label>';
+        h += '<input type="number" inputmode="numeric" min="0" data-i="' + i + '" data-k="due" value="' + r.due + '">';
+        h += r.came ? '<div class="st"><button data-act="dm" data-i="' + i + '">−</button><b id="dk' + i + '">' + r.ducks + '</b><button data-act="dp" data-i="' + i + '">+</button></div>' : '<span class="dash">—</span>';
+        h += '<input type="number" inputmode="numeric" min="0" data-i="' + i + '" data-k="paid" value="' + r.paid + '"></div>';
+      });
+      h += '</div>';
+      h += '<h2>Expenses (ball, ground, loss…)</h2><div class="card">' + D.exp.map(function (x, i) { return '<div class="row2"><input class="t" data-l="exp" data-i="' + i + '" data-k="label" value="' + e(x.label) + '" placeholder="What for"><input type="number" inputmode="numeric" data-l="exp" data-i="' + i + '" data-k="amt" value="' + x.amt + '"><button class="x" data-act="rx" data-l="exp" data-i="' + i + '">✕</button></div>' }).join('') + '<div class="row2"><button class="s" data-act="ax" data-l="exp">+ Add expense</button></div></div>';
+      h += '<h2>Other income (match fee, donation…)</h2><div class="card">' + D.inc.map(function (x, i) { return '<div class="row2"><input class="t" data-l="inc" data-i="' + i + '" data-k="label" value="' + e(x.label) + '" placeholder="From"><input type="number" inputmode="numeric" data-l="inc" data-i="' + i + '" data-k="amt" value="' + x.amt + '"><button class="x" data-act="rx" data-l="inc" data-i="' + i + '">✕</button></div>' }).join('') + '<div class="row2"><button class="s" data-act="ax" data-l="inc">+ Add income</button></div></div>';
+      return h;
+    }
+    function totals() {
+      var c = 0, x = 0, i = 0;
+      D.rows.forEach(function (r, k) {
+        c += +r.paid || 0; var p = S.players.find(function (q) { return q.id == r.pid }); if (!p) return;
+        var el = document.getElementById('pe' + k); if (el) {
+          var old = pendOf(p), a = old + (+r.due || 0) + r.ducks * S.fee - (+r.paid || 0);
+          var nextTxt = a > 0 ? 'owe ' + R(a) : (a < 0 ? 'adv ' + R(-a) : 'clear ✓');
+          el.textContent = old !== 0 ? (old > 0 ? 'old ' + R(old) : 'old adv ' + R(-old)) + ' → ' + nextTxt : (a > 0 ? 'will owe ' + R(a) : (a < 0 ? 'advance ' + R(-a) : 'clear ✓'));
+          el.className = 'mut ' + (a > 0 ? 'neg' : '');
+        }
+      });
+      D.exp.forEach(function (a) { x += +a.amt || 0 }); D.inc.forEach(function (a) { i += +a.amt || 0 });
+      var net = c + i - x;
+      document.getElementById('bar').innerHTML = '<div><div><div class="mut">In ' + R(c + i) + ' · Out ' + R(x) + '</div><b>Cash after: ' + R(cash() + net) + '</b></div><button class="b" data-act="save">Save week</button></div>';
+    }
+
+    function vHist() {
+      if (!S.sessions.length) return '<div class="card mut">No weeks saved yet. Use “New week” after each match day.</div>';
+      var h = '<div class="row2" style="margin:0 0 10px"><button class="b" data-act="pdf">📄 Export PDF</button><button class="s" data-act="csv">⬇ CSV</button></div>';
+      S.sessions.slice().reverse().forEach(function (s) {
+        var n = sessNet(s);
+        var rows = S.players.filter(function (p) { var r = s.rows[p.id]; return r && (r.due || r.ducks || r.paid) }).map(function (p) { var r = s.rows[p.id]; return '<div class="line"><span>' + e(p.name) + '</span><span class="mut">santha ' + r.due + ' · ducks ' + r.ducks + ' · <b>paid ' + r.paid + '</b></span></div>' }).join('');
+        h += '<details class="card"><summary><b>' + fd(s.date) + '</b> — <span class="' + (n.net < 0 ? 'neg' : 'pos') + '">Net ' + R(n.net) + '</span><div class="mut">Collected ' + R(n.c + n.i) + ' · Spent ' + R(n.x) + '</div></summary>' + rows +
+          (s.exp || []).map(function (x) { return '<div class="line"><span>Spent: ' + e(x.label) + '</span><b class="neg">' + R(x.amt) + '</b></div>' }).join('') +
+          (s.inc || []).map(function (x) { return '<div class="line"><span>Income: ' + e(x.label) + '</span><b class="pos">' + R(x.amt) + '</b></div>' }).join('') +
+          '<div class="row2"><button class="x" data-act="delw" data-id="' + s.id + '">Delete this week</button></div></details>'
+      });
+      return h;
+    }
+
+    function vPpl() {
+      var h = '<div class="card"><div class="mut" style="margin-bottom:6px">Players. On New week, tick who came. Each person who came owes the mandatory weekly amount.</div>' + S.players.map(function (p) { return '<div class="line"><span>' + e(p.name) + '</span><button class="x" data-act="delp" data-id="' + p.id + '">✕</button></div>' }).join('') +
+        '<div class="row2"><input class="t" id="pn" placeholder="New player name"><button class="s" data-act="addp">Add</button></div></div>';
+      h += '<div class="card"><div class="mut">Fund settings</div><div class="line"><span>Mandatory weekly amount (₹)</span><input type="number" id="wk" inputmode="numeric" value="' + S.weekly + '"></div><div class="line"><span>Duck fine (₹ each)</span><input type="number" id="fee" inputmode="numeric" value="' + S.fee + '"></div><div class="line"><span>Opening cash (₹)</span><input type="number" id="op" inputmode="numeric" value="' + S.opening + '"></div></div>';
+      var c = CF() || {};
+      h += '<div class="card"><div class="mut">Backup</div><div class="row2"><button class="s" data-act="bk">⬇ Backup file</button><label class="s" style="padding:6px 10px;border:1px solid var(--bd);border-radius:8px;color:var(--ac)">⬆ Restore<input type="file" id="rs" accept=".json" hidden></label></div></div>';
+      h += '<div class="card"><div class="mut">Cloud sync (optional, Supabase) – use the same details on every phone</div><div class="row2"><input class="t" id="cu" placeholder="Project URL" value="' + e(c.u || '') + '"></div><div class="row2"><input class="t" id="ck" placeholder="anon public key" value="' + e(c.k || '') + '"></div><div class="row2"><button class="b" data-act="cfg">Save &amp; sync</button></div></div>';
+      return h;
+    }
+
+    async function makePdf() {
+      var J = window.jspdf && window.jspdf.jsPDF, st = document.getElementById('stat');
+      if (!J) { st.textContent = 'PDF tool not loaded'; return }
+      var d = new J(), y = 16, M = function (n) { n = Math.round(n); return (n < 0 ? '-' : '') + 'Rs.' + Math.abs(n).toLocaleString('en-IN') };
+      var chk = function () { if (y > 280) { d.addPage(); y = 16 } };
+      var H = function (t) { y += 3; chk(); d.setFont('helvetica', 'bold'); d.setFontSize(12); d.text(t, 14, y); y += 6 };
+      var L = function (a, b, bold) { chk(); d.setFont('helvetica', bold ? 'bold' : 'normal'); d.setFontSize(10); d.text(String(a), 16, y); if (b != null) d.text(String(b), 194, y, { align: 'right' }); y += 5.5 };
+      d.setFont('helvetica', 'bold'); d.setFontSize(17); d.text('Cricket Team Fund Report', 14, y); y += 6;
+      d.setFont('helvetica', 'normal'); d.setFontSize(9); d.text('Generated on ' + fd(today()), 14, y); y += 4;
+      H('Summary'); L('Cash in hand', M(cash()), 1);
+      var pe = S.players.map(function (p) { return { n: p.name, v: pendOf(p) } }).filter(function (x) { return x.v != 0 }).sort(function (a, b) { return b.v - a.v });
+      H('Pending from players'); if (!pe.length) L('Nobody owes anything'); pe.forEach(function (x) { L(x.n, (x.v < 0 ? 'advance ' : '') + M(Math.abs(x.v))) });
+      H('Money to receive from other teams'); S.dues.forEach(function (x) { L(x.name + (x.got ? ' (received ' + fd(x.got) + ')' : ''), M(x.amt)) });
+      H('Weekly history'); if (!S.sessions.length) L('No weeks saved yet');
+      S.sessions.slice().reverse().forEach(function (s) {
+        var n = sessNet(s); y += 1; L(fd(s.date), 'Collected ' + M(n.c + n.i) + '  |  Spent ' + M(n.x) + '  |  Net ' + M(n.net), 1);
+        S.players.forEach(function (p) { var r = s.rows[p.id]; if (r && (r.due || r.ducks || r.paid)) L('   ' + p.name + '  (santha ' + r.due + ', ducks ' + r.ducks + ')', 'paid ' + M(r.paid)) });
+        (s.exp || []).forEach(function (x) { L('   Expense: ' + x.label, '-' + M(x.amt)) }); (s.inc || []).forEach(function (x) { L('   Income: ' + x.label, M(x.amt)) })
+      });
+      d.save('cricket-fund-' + today() + '.pdf'); st.textContent = '✓ PDF ready';
+    }
+    var armed = {};
+    document.addEventListener('click', async function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.tab) { tab = b.dataset.tab; if (tab == 'week' && !D) newDraft(); render(); return }
+      var a = b.dataset.act, i = +b.dataset.i, id = b.dataset.id; if (!a) return;
+      if (a == 'dp' || a == 'dm') { var r = D.rows[i]; if (!r.came) return; r.ducks = Math.max(0, r.ducks + (a == 'dp' ? 1 : -1)); document.getElementById('dk' + i).textContent = r.ducks; totals() }
+      else if (a == 'allc' || a == 'nonec') { D.rows.forEach(function (r) { applyCame(r, a == 'allc') }); render() }
+      else if (a == 'ax') { D[b.dataset.l].push({ label: '', amt: '' }); render() }
+      else if (a == 'rx') { D[b.dataset.l].splice(i, 1); render() }
+      else if (a == 'save') {
+        var rows = {}; D.rows.forEach(function (r) { rows[r.pid] = { due: +r.due || 0, ducks: r.ducks, paid: +r.paid || 0 } });
+        S.sessions.push({ id: uid(), date: D.date, rows: rows, exp: D.exp.filter(function (x) { return +x.amt }).map(function (x) { return { label: x.label || 'Expense', amt: +x.amt } }), inc: D.inc.filter(function (x) { return +x.amt }).map(function (x) { return { label: x.label || 'Income', amt: +x.amt } }) });
+        S.sessions.sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : 0 });
+        D = null; tab = 'home'; render(); save()
+      }
+      else if (a == 'gotdue') { S.dues.find(function (d) { return d.id == id }).got = today(); render(); save() }
+      else if (a == 'undue') { S.dues.find(function (d) { return d.id == id }).got = ''; render(); save() }
+      else if (a == 'adddue') { var n = document.getElementById('dn').value.trim(), m = +document.getElementById('da').value; if (n && m) { S.dues.push({ id: uid(), name: n, amt: m, got: '' }); render(); save() } }
+      else if (a == 'delw' || a == 'delp') {
+        var k = a + id; if (!armed[k]) { armed[k] = 1; b.textContent = 'Tap again to confirm'; setTimeout(function () { delete armed[k]; if (b.isConnected) b.textContent = a == 'delw' ? 'Delete this week' : '✕' }, 3000); return }
+        if (a == 'delw') S.sessions = S.sessions.filter(function (s) { return s.id != id });
+        else { if (S.sessions.some(function (s) { return s.rows[id] })) { b.textContent = 'Has history'; return } S.players = S.players.filter(function (p) { return p.id != id }); if (D) D.rows = D.rows.filter(function (r) { return r.pid != id }) }
+        render(); save()
+      }
+      else if (a == 'addp') { var n = document.getElementById('pn').value.trim(); if (n) { var idn = uid(); S.players.push({ id: idn, name: n, rate: 0, pend: 0 }); if (D) D.rows.push(blankRow(idn)); render(); save() } }
+      else if (a == 'pdf') { await makePdf() }
+      else if (a == 'bk') { dlFile('cricket-backup-' + today() + '.json', JSON.stringify(S), 'application/json') }
+      else if (a == 'cfg') { var u = document.getElementById('cu').value.trim().replace(/\/$/, ''), k = document.getElementById('ck').value.trim(); if (u && k) { localStorage.setItem('cf_cfg', JSON.stringify({ u: u, k: k })); try { var g = await cloudGet({ u: u, k: k }); if (g) { S = g; norm(); saveMsg = '✓ Loaded from cloud' } else await save() } catch (x) { saveMsg = '⚠ Check URL/key/table' } render() } else { localStorage.removeItem('cf_cfg'); saveMsg = 'Cloud off'; render() } }
+      else if (a == 'csv') {
+        var L = ['Date,Player,Santha due,Ducks,Paid']; S.sessions.forEach(function (s) { S.players.forEach(function (p) { var r = s.rows[p.id]; if (r) L.push([s.date, '"' + p.name.replace(/"/g, '""') + '"', r.due, r.ducks, r.paid].join(',')) }); (s.exp || []).forEach(function (x) { L.push([s.date, '"Expense: ' + String(x.label).replace(/"/g, '""') + '"', '', '', -x.amt].join(',')) }) });
+        dlFile('cricket-fund-history.csv', L.join('\n'), 'text/csv')
+      }
+    });
+    document.addEventListener('change', function (ev) {
+      var t = ev.target;
+      if (t.dataset && t.dataset.k == 'came' && D) { applyCame(D.rows[+t.dataset.i], t.checked); render(); return }
+      if (t.id == 'rs' && t.files[0]) { var f = new FileReader(); f.onload = function () { try { var o = JSON.parse(f.result); if (o && o.players && o.sessions) { S = o; norm(); D = null; render(); save() } } catch (x) { } }; f.readAsText(t.files[0]) }
+    });
+    document.addEventListener('input', function (ev) {
+      var t = ev.target;
+      if (t.id == 'dd') { D.date = t.value; return }
+      if (t.id == 'wk') { S.weekly = +t.value || 0; if (D) D.rows.forEach(function (r) { if (!r.came) return; if (r.dueAuto !== false) r.due = +S.weekly || 0 }); clearTimeout(window._t); window._t = setTimeout(save, 600); return }
+      if (t.id == 'fee' || t.id == 'op') { if (t.id == 'fee') S.fee = +t.value || 0; else S.opening = +t.value || 0; clearTimeout(window._t); window._t = setTimeout(save, 600); return }
+      if (t.dataset.l) { D[t.dataset.l][+t.dataset.i][t.dataset.k] = t.value; totals(); return }
+      if (t.dataset.k == 'due') { var r = D.rows[+t.dataset.i]; if (!r) return; r.due = Math.max(0, +t.value || 0); r.dueAuto = false; totals(); return }
+      if (t.dataset.k == 'paid') { var r = D.rows[+t.dataset.i]; if (!r) return; r.paid = Math.max(0, +t.value || 0); totals() }
+    });
+    load();
+  </script>
+</body>
+
+</html>
