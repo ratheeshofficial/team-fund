@@ -569,9 +569,11 @@
       r.due = r.came ? (+S.weekly || 0) : 0;
       r.paid = 0;
     }
+    function clampDate(v) { var td = today(); return (!v || v > td) ? td : v }
     function newDraft() { D = { date: today(), rows: S.players.map(function (p) { return blankRow(p.id) }), exp: [], inc: [] } }
     function syncDraft() {
       if (!D) newDraft();
+      D.date = clampDate(D.date);
       var by = {}; D.rows.forEach(function (r) { by[r.pid] = r });
       D.rows = S.players.map(function (p) {
         var r = by[p.id] || blankRow(p.id);
@@ -606,7 +608,7 @@
 
     function vWeek() {
       syncDraft();
-      var h = '<div class="card"><label class="mut">Match date</label> <input type="date" id="dd" value="' + D.date + '"></div>';
+      var h = '<div class="card"><label class="mut">Match date</label> <input type="date" id="dd" max="' + today() + '" value="' + D.date + '"></div>';
       h += '<div class="mut" style="margin:-4px 2px 8px">Tick who came (' + R(S.weekly) + ' Santha, Paid defaults to ₹0). Any unpaid Santha or Duck fine is added to Pending from players.</div>';
       h += '<div class="row2" style="margin:0 0 10px"><button class="s" data-act="allc">All came</button><button class="s" data-act="nonec">None</button></div>';
       h += '<div class="card"><div class="hd"><span>Came</span><span>Santha</span><span>Ducks (₹' + S.fee + ')</span><span>Paid</span></div>';
@@ -694,7 +696,7 @@
       else if (a == 'rx') { D[b.dataset.l].splice(i, 1); render() }
       else if (a == 'save') {
         var rows = {}; D.rows.forEach(function (r) { rows[r.pid] = { due: +r.due || 0, ducks: r.ducks, paid: +r.paid || 0 } });
-        S.sessions.push({ id: uid(), date: D.date, rows: rows, exp: D.exp.filter(function (x) { return +x.amt }).map(function (x) { return { label: x.label || 'Expense', amt: +x.amt } }), inc: D.inc.filter(function (x) { return +x.amt }).map(function (x) { return { label: x.label || 'Income', amt: +x.amt } }) });
+        S.sessions.push({ id: uid(), date: clampDate(D.date), rows: rows, exp: D.exp.filter(function (x) { return +x.amt }).map(function (x) { return { label: x.label || 'Expense', amt: +x.amt } }), inc: D.inc.filter(function (x) { return +x.amt }).map(function (x) { return { label: x.label || 'Income', amt: +x.amt } }) });
         S.sessions.sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : 0 });
         D = null; tab = 'home'; render(); save()
       }
@@ -718,12 +720,13 @@
     });
     document.addEventListener('change', function (ev) {
       var t = ev.target;
+      if (t.id == 'dd') { D.date = clampDate(t.value); if (t.value !== D.date) t.value = D.date; return }
       if (t.dataset && t.dataset.k == 'came' && D) { applyCame(D.rows[+t.dataset.i], t.checked); render(); return }
       if (t.id == 'rs' && t.files[0]) { var f = new FileReader(); f.onload = function () { try { var o = JSON.parse(f.result); if (o && o.players && o.sessions) { S = o; norm(); D = null; render(); save() } } catch (x) { } }; f.readAsText(t.files[0]) }
     });
     document.addEventListener('input', function (ev) {
       var t = ev.target;
-      if (t.id == 'dd') { D.date = t.value; return }
+      if (t.id == 'dd') { if (t.value) { D.date = clampDate(t.value); if (t.value !== D.date) t.value = D.date } return }
       if (t.id == 'wk') { S.weekly = +t.value || 0; if (D) D.rows.forEach(function (r) { r.due = r.came ? (+S.weekly || 0) : 0 }); clearTimeout(window._t); window._t = setTimeout(save, 600); return }
       if (t.id == 'fee' || t.id == 'op') { if (t.id == 'fee') S.fee = +t.value || 0; else S.opening = +t.value || 0; clearTimeout(window._t); window._t = setTimeout(save, 600); return }
       if (t.dataset.l) { D[t.dataset.l][+t.dataset.i][t.dataset.k] = t.value; totals(); return }
