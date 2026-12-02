@@ -4,19 +4,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Cricket Team Fund</title>
+  <title>Team Fund</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316794b'/%3E%3Cpath d='M21 17h22M21 26h22M26 17c13 0 13 18-4 18l18 14' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
       color-scheme: light;
-      --bg: #f5f6f2;
-      --card: #fff;
-      --tx: #1b2a1f;
-      --mut: #6a7a6e;
-      --ac: #1f7a46;
-      --acx: #fff;
-      --bd: #dfe5dc;
-      --bad: #c0392b;
-      --ok: #1f7a46;
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --tx: #132219;
+      --mut: #5b6d61;
+      --ac: #16794b;
+      --acs: rgba(22, 121, 75, 0.1);
+      --acx: #ffffff;
+      --bd: #e0e7e2;
+      --bad: #c9342a;
+      --ok: #16794b;
+      --sh: 0 1px 2px rgba(16, 32, 22, 0.04), 0 4px 12px rgba(16, 32, 22, 0.03);
       box-sizing: border-box;
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: env(safe-area-inset-bottom, 0px)
@@ -25,29 +31,33 @@
     @media (prefers-color-scheme:dark) {
       :root:not([data-theme="light"]) {
         color-scheme: dark;
-        --bg: #121a15;
-        --card: #1b2620;
-        --tx: #e8efe9;
-        --mut: #9aab9e;
-        --ac: #4cc27f;
-        --acx: #0b1a11;
-        --bd: #2c3a31;
+        --bg: #0f1612;
+        --card: #17211b;
+        --tx: #edf3ef;
+        --mut: #94a69a;
+        --ac: #48c782;
+        --acs: rgba(72, 199, 130, 0.14);
+        --acx: #081c11;
+        --bd: #27362d;
         --bad: #ff7b6b;
-        --ok: #4cc27f
+        --ok: #48c782;
+        --sh: 0 1px 3px rgba(0, 0, 0, 0.28)
       }
     }
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #121a15;
-      --card: #1b2620;
-      --tx: #e8efe9;
-      --mut: #9aab9e;
-      --ac: #4cc27f;
-      --acx: #0b1a11;
-      --bd: #2c3a31;
+      --bg: #0f1612;
+      --card: #17211b;
+      --tx: #edf3ef;
+      --mut: #94a69a;
+      --ac: #48c782;
+      --acs: rgba(72, 199, 130, 0.14);
+      --acx: #081c11;
+      --bd: #27362d;
       --bad: #ff7b6b;
-      --ok: #4cc27f
+      --ok: #48c782;
+      --sh: 0 1px 3px rgba(0, 0, 0, 0.28)
     }
 
     html {
@@ -62,24 +72,33 @@
       margin: 0;
       background: var(--bg);
       color: var(--tx);
-      font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 90px
+      font: 400 15px/1.45 "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      padding-bottom: 92px
     }
 
     .w {
       max-width: 640px;
       margin: 0 auto;
-      padding: 12px
+      padding: 14px 12px
     }
 
     h1 {
-      font-size: 18px;
-      margin: 4px 0 10px
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      margin: 2px 0 12px
     }
 
     h2 {
-      font-size: 15px;
-      margin: 18px 0 8px
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--mut);
+      margin: 20px 0 8px 2px
     }
 
     .tabs {
@@ -88,7 +107,7 @@
       position: sticky;
       top: env(safe-area-inset-top, 0px);
       background: var(--bg);
-      padding: 6px 0;
+      padding: 6px 0 10px;
       z-index: 5
     }
 
@@ -98,33 +117,44 @@
       border: 1px solid var(--bd);
       background: var(--card);
       color: var(--tx);
-      border-radius: 10px;
-      font-size: 14px
+      border-radius: 11px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: var(--sh);
+      cursor: pointer;
+      transition: background .15s, color .15s, border-color .15s
     }
 
     .tabs button.on {
       background: var(--ac);
       color: var(--acx);
       border-color: var(--ac);
-      font-weight: 600
+      font-weight: 700
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--bd);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--sh)
     }
 
     .big {
-      font-size: 32px;
-      font-weight: 700
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      margin: 3px 0 2px
     }
 
     .mut {
       color: var(--mut);
-      font-size: 13px
+      font-size: 12.5px;
+      font-weight: 500
     }
 
     .g2 {
@@ -133,13 +163,57 @@
       gap: 10px
     }
 
+    .pg {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px
+    }
+
+    .pi {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      background: var(--bg);
+      border: 1px solid var(--bd);
+      border-radius: 10px;
+      min-width: 0
+    }
+
+    .pi>span {
+      flex: 1;
+      min-width: 0;
+      font-size: 14px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .pi>b {
+      flex-shrink: 0;
+      white-space: nowrap;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums
+    }
+
+    .pi button.x {
+      flex-shrink: 0;
+      max-width: 75%;
+      padding: 4px 8px;
+      font-size: 12.5px
+    }
+
     .line {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 7px 0;
-      border-bottom: 1px solid var(--bd)
+      padding: 8px 0;
+      border-bottom: 1px solid var(--bd);
+      font-size: 14.5px
     }
 
     .line:last-child {
@@ -148,17 +222,26 @@
 
     input:not([type=checkbox]) {
       font: inherit;
+      font-weight: 500;
       color: var(--tx);
       background: var(--bg);
       border: 1px solid var(--bd);
-      border-radius: 8px;
-      padding: 8px;
-      min-width: 0
+      border-radius: 9px;
+      padding: 8px 10px;
+      min-width: 0;
+      transition: border-color .15s, box-shadow .15s
+    }
+
+    input:not([type=checkbox]):focus {
+      outline: none;
+      border-color: var(--ac);
+      box-shadow: 0 0 0 3px var(--acs)
     }
 
     input[type=number] {
       width: 70px;
-      text-align: right
+      text-align: right;
+      font-variant-numeric: tabular-nums
     }
 
     input[type=checkbox] {
@@ -166,29 +249,48 @@
       height: 18px;
       margin: 0;
       accent-color: var(--ac);
-      flex: none
+      flex: none;
+      cursor: pointer
     }
 
     .nm {
       display: flex;
       align-items: center;
       gap: 8px;
-      min-width: 0
+      min-width: 0;
+      cursor: pointer
     }
 
     .nm>span {
       display: flex;
       flex-direction: column;
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.25;
       min-width: 0
     }
 
+    .nm .mut {
+      font-size: 11.5px;
+      font-weight: 500;
+      margin-top: 2px
+    }
+
     .pr.off .nm {
-      opacity: .8
+      opacity: .75
     }
 
     .dash {
       text-align: center;
-      color: var(--mut)
+      color: var(--mut);
+      font-weight: 500
+    }
+
+    .san {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums
     }
 
     input.t {
@@ -197,61 +299,101 @@
       text-align: left
     }
 
+    button {
+      cursor: pointer
+    }
+
     button.b {
       background: var(--ac);
       color: var(--acx);
       border: 0;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 10px 16px;
       font: inherit;
-      font-weight: 600
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: opacity .15s, transform .08s
     }
 
     button.s {
       background: transparent;
       color: var(--ac);
       border: 1px solid var(--bd);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font: inherit
+      border-radius: 9px;
+      padding: 7px 12px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background .15s, transform .08s
     }
 
     button.x {
       background: transparent;
       color: var(--bad);
       border: 1px solid var(--bd);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font: inherit
+      border-radius: 9px;
+      padding: 7px 10px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: background .15s, transform .08s
+    }
+
+    button.b:active,
+    button.s:active,
+    button.x:active,
+    .st button:active {
+      transform: scale(0.97)
     }
 
     .hd,
     .pr {
       display: grid;
-      grid-template-columns: 1fr 70px 96px 70px;
+      grid-template-columns: minmax(0, 1fr) 58px 92px 68px;
       gap: 6px;
       align-items: center
     }
 
     .hd {
-      font-size: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--mut);
-      padding: 0 0 4px
-    }
-
-    .pr {
-      padding: 6px 0;
+      padding: 0 0 6px;
       border-bottom: 1px solid var(--bd)
     }
 
+    .hd span:nth-child(2),
+    .hd span:nth-child(3) {
+      text-align: center
+    }
+
+    .hd span:nth-child(4) {
+      text-align: right
+    }
+
+    .pr {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--bd)
+    }
+
+    .pr:last-child {
+      border: 0;
+      padding-bottom: 2px
+    }
+
     .pr input[type=number] {
-      width: 100%
+      width: 100%;
+      font-weight: 600
     }
 
     .st {
       display: flex;
       align-items: center;
-      justify-content: space-between
+      justify-content: space-between;
+      font-variant-numeric: tabular-nums
     }
 
     .st button {
@@ -262,7 +404,9 @@
       color: var(--tx);
       border-radius: 8px;
       font-size: 16px;
-      padding: 0
+      font-weight: 600;
+      padding: 0;
+      transition: transform .08s
     }
 
     .bar {
@@ -272,6 +416,7 @@
       bottom: 0;
       background: var(--card);
       border-top: 1px solid var(--bd);
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
       padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px))
     }
 
@@ -284,6 +429,12 @@
       gap: 10px
     }
 
+    .bar b {
+      font-size: 15.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums
+    }
+
     .neg {
       color: var(--bad)
     }
@@ -293,10 +444,11 @@
     }
 
     #stat {
-      font-size: 12px;
+      font-size: 11.5px;
+      font-weight: 500;
       color: var(--mut);
       float: right;
-      margin-top: 6px
+      margin-top: 5px
     }
 
     .row2 {
@@ -306,7 +458,53 @@
     }
 
     details summary {
-      cursor: pointer
+      cursor: pointer;
+      font-size: 14.5px;
+      line-height: 1.4
+    }
+
+    @media (max-width: 520px) {
+      .w {
+        padding: 10px
+      }
+
+      .card {
+        padding: 12px
+      }
+
+      .hd,
+      .pr {
+        grid-template-columns: minmax(0, 1fr) 46px 76px 54px;
+        gap: 4px
+      }
+
+      .hd {
+        font-size: 10.5px
+      }
+
+      .nm {
+        gap: 6px
+      }
+
+      .nm>span {
+        font-size: 14px
+      }
+
+      .nm .mut {
+        font-size: 11px;
+        line-height: 1.25
+      }
+
+      .st button {
+        width: 24px;
+        height: 28px;
+        font-size: 15px
+      }
+
+      .pr input[type=number] {
+        padding: 6px 5px;
+        font-size: 14px
+      }
     }
   </style>
 </head>
@@ -314,7 +512,7 @@
 <body>
   <div class="w">
     <span id="stat"></span>
-    <h1>🏏 Cricket Team Fund</h1>
+    <h1>Team Fund</h1>
     <div class="tabs" id="tabs"></div>
     <div id="app"></div>
   </div>
@@ -364,10 +562,9 @@
       var el = document.getElementById('stat'); if (el) el.textContent = saveMsg;
     }
 
-    function blankRow(pid) { return { pid: pid, came: false, due: 0, ducks: 0, paid: 0, dueAuto: true } }
+    function blankRow(pid) { return { pid: pid, came: false, due: 0, ducks: 0, paid: 0 } }
     function applyCame(r, on) {
       r.came = !!on;
-      r.dueAuto = true;
       r.ducks = 0;
       r.due = r.came ? (+S.weekly || 0) : 0;
       r.paid = 0;
@@ -378,8 +575,7 @@
       var by = {}; D.rows.forEach(function (r) { by[r.pid] = r });
       D.rows = S.players.map(function (p) {
         var r = by[p.id] || blankRow(p.id);
-        if (r.dueAuto == null) r.dueAuto = true;
-        if (r.came && r.dueAuto) r.due = +S.weekly || 0;
+        r.due = r.came ? (+S.weekly || 0) : 0;
         return r;
       });
     }
@@ -402,7 +598,7 @@
       var h = '<div class="card"><div class="mut">Team cash in hand</div><div class="big">' + R(cash()) + '</div><div class="mut">Opening ' + R(S.opening) + ' on ' + fd(S.openingDate) + '</div><div class="row2"><button class="b" data-act="pdf">📄 Export PDF report</button></div></div>';
       h += '<div class="g2"><div class="card"><div class="mut">Players owe</div><div class="big" style="font-size:22px">' + R(owe) + '</div></div><div class="card"><div class="mut">Teams owe us</div><div class="big" style="font-size:22px">' + R(recv) + '</div></div></div>';
       if (last) { var n = sessNet(last); h += '<div class="card"><div class="mut">Last week · ' + fd(last.date) + '</div><div>Collected ' + R(n.c + n.i) + ' · Spent ' + R(n.x) + ' · <b class="' + (n.net < 0 ? 'neg' : 'pos') + '">Net ' + R(n.net) + '</b></div></div>' }
-      h += '<h2>Pending from players</h2><div class="card">' + (pend.length ? pend.map(function (x) { return '<div class="line"><span>' + e(x.n) + '</span><b class="' + (x.v > 0 ? 'neg' : 'pos') + '">' + (x.v > 0 ? R(x.v) : 'advance ' + R(-x.v)) + '</b></div>' }).join('') : '<span class="mut">Nobody owes anything 🎉</span>') + '</div>';
+      h += '<h2>Pending from players</h2><div class="card">' + (pend.length ? '<div class="pg">' + pend.map(function (x) { return '<div class="pi"><span>' + e(x.n) + '</span><b class="' + (x.v > 0 ? 'neg' : 'pos') + '">' + (x.v > 0 ? R(x.v) : 'advance ' + R(-x.v)) + '</b></div>' }).join('') + '</div>' : '<span class="mut">Nobody owes anything 🎉</span>') + '</div>';
       h += '<h2>Money to receive from other teams</h2><div class="card">' + S.dues.map(function (d) { return '<div class="line"><span>' + e(d.name) + ' <b>' + R(d.amt) + '</b>' + (d.got ? '<div class="mut">received ' + fd(d.got) + '</div>' : '') + '</span>' + (d.got ? '<button class="s" data-act="undue" data-id="' + d.id + '">Undo</button>' : '<button class="s" data-act="gotdue" data-id="' + d.id + '">Received</button>') + '</div>' }).join('') +
         '<div class="row2"><input class="t" id="dn" placeholder="Team name"><input type="number" id="da" inputmode="numeric" placeholder="₹"><button class="s" data-act="adddue">Add</button></div></div>';
       return h;
@@ -411,13 +607,13 @@
     function vWeek() {
       syncDraft();
       var h = '<div class="card"><label class="mut">Match date</label> <input type="date" id="dd" value="' + D.date + '"></div>';
-      h += '<div class="mut" style="margin:-4px 2px 8px">Tick who came (defaults to ' + R(S.weekly) + ' Santha, ₹0 Paid). Any unpaid Santha or Duck fine is added to Pending from players.</div>';
-      h += '<div class="row2" style="margin-top:0"><button class="s" data-act="allc">All came</button><button class="s" data-act="nonec">None</button></div>';
+      h += '<div class="mut" style="margin:-4px 2px 8px">Tick who came (' + R(S.weekly) + ' Santha, Paid defaults to ₹0). Any unpaid Santha or Duck fine is added to Pending from players.</div>';
+      h += '<div class="row2" style="margin:0 0 10px"><button class="s" data-act="allc">All came</button><button class="s" data-act="nonec">None</button></div>';
       h += '<div class="card"><div class="hd"><span>Came</span><span>Santha</span><span>Ducks (₹' + S.fee + ')</span><span>Paid</span></div>';
       D.rows.forEach(function (r, i) {
         var p = S.players.find(function (x) { return x.id == r.pid }); if (!p) return;
         h += '<div class="pr' + (r.came ? '' : ' off') + '"><label class="nm"><input type="checkbox" data-i="' + i + '" data-k="came"' + (r.came ? ' checked' : '') + '><span>' + e(p.name) + '<span class="mut" id="pe' + i + '"></span></span></label>';
-        h += '<input type="number" inputmode="numeric" min="0" data-i="' + i + '" data-k="due" value="' + r.due + '">';
+        h += r.came ? '<span class="san">' + R(r.due) + '</span>' : '<span class="dash">—</span>';
         h += r.came ? '<div class="st"><button data-act="dm" data-i="' + i + '">−</button><b id="dk' + i + '">' + r.ducks + '</b><button data-act="dp" data-i="' + i + '">+</button></div>' : '<span class="dash">—</span>';
         h += '<input type="number" inputmode="numeric" min="0" data-i="' + i + '" data-k="paid" value="' + r.paid + '"></div>';
       });
@@ -457,8 +653,8 @@
     }
 
     function vPpl() {
-      var h = '<div class="card"><div class="mut" style="margin-bottom:6px">Players. On New week, tick who came. Each person who came owes the mandatory weekly amount.</div>' + S.players.map(function (p) { return '<div class="line"><span>' + e(p.name) + '</span><button class="x" data-act="delp" data-id="' + p.id + '">✕</button></div>' }).join('') +
-        '<div class="row2"><input class="t" id="pn" placeholder="New player name"><button class="s" data-act="addp">Add</button></div></div>';
+      var h = '<div class="card"><div class="mut" style="margin-bottom:6px">Players. On New week, tick who came. Each person who came owes the mandatory weekly amount.</div><div class="pg">' + S.players.map(function (p) { return '<div class="pi"><span>' + e(p.name) + '</span><button class="x" data-act="delp" data-id="' + p.id + '">✕</button></div>' }).join('') +
+        '</div><div class="row2"><input class="t" id="pn" placeholder="New player name"><button class="s" data-act="addp">Add</button></div></div>';
       h += '<div class="card"><div class="mut">Fund settings</div><div class="line"><span>Mandatory weekly amount (₹)</span><input type="number" id="wk" inputmode="numeric" value="' + S.weekly + '"></div><div class="line"><span>Duck fine (₹ each)</span><input type="number" id="fee" inputmode="numeric" value="' + S.fee + '"></div><div class="line"><span>Opening cash (₹)</span><input type="number" id="op" inputmode="numeric" value="' + S.opening + '"></div></div>';
       var c = CF() || {};
       h += '<div class="card"><div class="mut">Backup</div><div class="row2"><button class="s" data-act="bk">⬇ Backup file</button><label class="s" style="padding:6px 10px;border:1px solid var(--bd);border-radius:8px;color:var(--ac)">⬆ Restore<input type="file" id="rs" accept=".json" hidden></label></div></div>';
@@ -473,7 +669,7 @@
       var chk = function () { if (y > 280) { d.addPage(); y = 16 } };
       var H = function (t) { y += 3; chk(); d.setFont('helvetica', 'bold'); d.setFontSize(12); d.text(t, 14, y); y += 6 };
       var L = function (a, b, bold) { chk(); d.setFont('helvetica', bold ? 'bold' : 'normal'); d.setFontSize(10); d.text(String(a), 16, y); if (b != null) d.text(String(b), 194, y, { align: 'right' }); y += 5.5 };
-      d.setFont('helvetica', 'bold'); d.setFontSize(17); d.text('Cricket Team Fund Report', 14, y); y += 6;
+      d.setFont('helvetica', 'bold'); d.setFontSize(17); d.text('Team Fund Report', 14, y); y += 6;
       d.setFont('helvetica', 'normal'); d.setFontSize(9); d.text('Generated on ' + fd(today()), 14, y); y += 4;
       H('Summary'); L('Cash in hand', M(cash()), 1);
       var pe = S.players.map(function (p) { return { n: p.name, v: pendOf(p) } }).filter(function (x) { return x.v != 0 }).sort(function (a, b) { return b.v - a.v });
@@ -485,7 +681,7 @@
         S.players.forEach(function (p) { var r = s.rows[p.id]; if (r && (r.due || r.ducks || r.paid)) L('   ' + p.name + '  (santha ' + r.due + ', ducks ' + r.ducks + ')', 'paid ' + M(r.paid)) });
         (s.exp || []).forEach(function (x) { L('   Expense: ' + x.label, '-' + M(x.amt)) }); (s.inc || []).forEach(function (x) { L('   Income: ' + x.label, M(x.amt)) })
       });
-      d.save('cricket-fund-' + today() + '.pdf'); st.textContent = '✓ PDF ready';
+      d.save('team-fund-' + today() + '.pdf'); st.textContent = '✓ PDF ready';
     }
     var armed = {};
     document.addEventListener('click', async function (ev) {
@@ -513,11 +709,11 @@
       }
       else if (a == 'addp') { var n = document.getElementById('pn').value.trim(); if (n) { var idn = uid(); S.players.push({ id: idn, name: n, rate: 0, pend: 0 }); if (D) D.rows.push(blankRow(idn)); render(); save() } }
       else if (a == 'pdf') { await makePdf() }
-      else if (a == 'bk') { dlFile('cricket-backup-' + today() + '.json', JSON.stringify(S), 'application/json') }
+      else if (a == 'bk') { dlFile('team-fund-backup-' + today() + '.json', JSON.stringify(S), 'application/json') }
       else if (a == 'cfg') { var u = document.getElementById('cu').value.trim().replace(/\/$/, ''), k = document.getElementById('ck').value.trim(); if (u && k) { localStorage.setItem('cf_cfg', JSON.stringify({ u: u, k: k })); try { var g = await cloudGet({ u: u, k: k }); if (g) { S = g; norm(); saveMsg = '✓ Loaded from cloud' } else await save() } catch (x) { saveMsg = '⚠ Check URL/key/table' } render() } else { localStorage.removeItem('cf_cfg'); saveMsg = 'Cloud off'; render() } }
       else if (a == 'csv') {
         var L = ['Date,Player,Santha due,Ducks,Paid']; S.sessions.forEach(function (s) { S.players.forEach(function (p) { var r = s.rows[p.id]; if (r) L.push([s.date, '"' + p.name.replace(/"/g, '""') + '"', r.due, r.ducks, r.paid].join(',')) }); (s.exp || []).forEach(function (x) { L.push([s.date, '"Expense: ' + String(x.label).replace(/"/g, '""') + '"', '', '', -x.amt].join(',')) }) });
-        dlFile('cricket-fund-history.csv', L.join('\n'), 'text/csv')
+        dlFile('team-fund-history.csv', L.join('\n'), 'text/csv')
       }
     });
     document.addEventListener('change', function (ev) {
@@ -528,10 +724,9 @@
     document.addEventListener('input', function (ev) {
       var t = ev.target;
       if (t.id == 'dd') { D.date = t.value; return }
-      if (t.id == 'wk') { S.weekly = +t.value || 0; if (D) D.rows.forEach(function (r) { if (!r.came) return; if (r.dueAuto !== false) r.due = +S.weekly || 0 }); clearTimeout(window._t); window._t = setTimeout(save, 600); return }
+      if (t.id == 'wk') { S.weekly = +t.value || 0; if (D) D.rows.forEach(function (r) { r.due = r.came ? (+S.weekly || 0) : 0 }); clearTimeout(window._t); window._t = setTimeout(save, 600); return }
       if (t.id == 'fee' || t.id == 'op') { if (t.id == 'fee') S.fee = +t.value || 0; else S.opening = +t.value || 0; clearTimeout(window._t); window._t = setTimeout(save, 600); return }
       if (t.dataset.l) { D[t.dataset.l][+t.dataset.i][t.dataset.k] = t.value; totals(); return }
-      if (t.dataset.k == 'due') { var r = D.rows[+t.dataset.i]; if (!r) return; r.due = Math.max(0, +t.value || 0); r.dueAuto = false; totals(); return }
       if (t.dataset.k == 'paid') { var r = D.rows[+t.dataset.i]; if (!r) return; r.paid = Math.max(0, +t.value || 0); totals() }
     });
     load();
