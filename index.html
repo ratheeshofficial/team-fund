@@ -5,6 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Team Fund</title>
+  <meta name="theme-color" content="#16794b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Team Fund">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2316794b'/%3E%3Cpath d='M21 17h22M21 26h22M26 17c13 0 13 18-4 18l18 14' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -732,6 +737,9 @@
       if (t.dataset.l) { D[t.dataset.l][+t.dataset.i][t.dataset.k] = t.value; totals(); return }
       if (t.dataset.k == 'paid') { var r = D.rows[+t.dataset.i]; if (!r) return; r.paid = Math.max(0, +t.value || 0); totals() }
     });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+      navigator.serviceWorker.register('./sw.js').catch(function () { });
+    }
     load();
   </script>
 </body>
