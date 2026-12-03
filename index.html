@@ -225,6 +225,224 @@
       border: 0
     }
 
+    .acts {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      flex-shrink: 0
+    }
+
+    .due-menu {
+      position: relative
+    }
+
+    .menu-pop {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 6px);
+      min-width: 158px;
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 11px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      padding: 4px;
+      z-index: 20
+    }
+
+    .menu-pop button {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      padding: 9px 11px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--tx)
+    }
+
+    .menu-pop button:hover,
+    .menu-pop button:active {
+      background: var(--acs);
+      color: var(--ac)
+    }
+
+    .due-line {
+      flex-wrap: wrap;
+      gap: 10px
+    }
+
+    .due-info {
+      flex: 1 1 130px;
+      min-width: 0
+    }
+
+    .due-top {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 12px
+    }
+
+    .due-edit {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--bd)
+    }
+
+    .due-edit .row2:first-child {
+      margin-top: 0;
+      gap: 10px
+    }
+
+    .cash-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap
+    }
+
+    .cash-row .mut {
+      min-width: 0
+    }
+
+    .cash-row .b {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      font-size: 13px;
+      white-space: nowrap
+    }
+
+    .mhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px
+    }
+
+    .mhead b {
+      font-size: 15.5px;
+      font-weight: 700
+    }
+
+    .mgrid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px
+    }
+
+    .mbox {
+      background: var(--bg);
+      border: 1px solid var(--bd);
+      border-radius: 11px;
+      padding: 9px 10px;
+      min-width: 0
+    }
+
+    .mbox .mut {
+      display: block;
+      font-size: 11.5px;
+      margin-bottom: 2px
+    }
+
+    .mbox b {
+      display: block;
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--bd);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap
+    }
+
+    .pill.pos {
+      background: var(--acs);
+      border-color: transparent
+    }
+
+    .pill.neg {
+      background: rgba(201, 52, 42, 0.1);
+      border-color: transparent
+    }
+
+    .mbar {
+      display: flex;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg);
+      margin-top: 10px;
+      gap: 2px
+    }
+
+    .mbar-in {
+      background: var(--ok);
+      border-radius: 999px
+    }
+
+    .mbar-ex {
+      background: var(--bad);
+      border-radius: 999px
+    }
+
+    .mdet {
+      margin-top: 10px;
+      border-top: 1px solid var(--bd);
+      padding-top: 8px
+    }
+
+    .mdet summary {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--mut)
+    }
+
+    .mscroll {
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 10px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      scrollbar-color: var(--bd) transparent
+    }
+
+    .mscroll::-webkit-scrollbar {
+      width: 6px
+    }
+
+    .mscroll::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    .mscroll::-webkit-scrollbar-thumb {
+      background: var(--bd);
+      border-radius: 999px
+    }
+
+    .mscroll .card:last-child {
+      margin-bottom: 0
+    }
+
     input:not([type=checkbox]) {
       font: inherit;
       font-weight: 500;
@@ -343,6 +561,15 @@
       font-size: 13.5px;
       font-weight: 600;
       transition: background .15s, transform .08s
+    }
+
+    button.ic {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px
     }
 
     button.b:active,
@@ -510,6 +737,18 @@
         padding: 6px 5px;
         font-size: 14px
       }
+
+      .mbox {
+        padding: 8px
+      }
+
+      .mbox b {
+        font-size: 16px
+      }
+
+      .mscroll {
+        max-height: 340px
+      }
     }
   </style>
 </head>
@@ -524,12 +763,13 @@
   <div class="bar" id="bar" hidden></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
-    var S, D, tab = 'home', saveMsg = '';
+    var S, D, tab = 'home', saveMsg = '', editDueId = null, menuDueId = null;
     var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) };
     var R = function (n) { n = Math.round(+n || 0); return (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN') };
     var uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
     var today = function () { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') };
     var fd = function (s) { var d = new Date(s + 'T00:00:00'); return isNaN(d) ? s : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) };
+    var fm = function (ym) { var p = String(ym || '').split('-'), d = new Date(+p[0], +p[1] - 1, 1); return (p.length < 2 || isNaN(d)) ? ym : d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) };
 
     function seed() {
       var P = [['Alwin', 20, 0], ['Rohith', 100, 0], ['Naghul', 20, 0], ['Magesh', 40, 0], ['Ratheesh', 100, 0], ['Rankesh', 80, 0], ['Vicky', 40, 120], ['Deepen', 20, 20], ['Sekar', 40, 40], ['Rajendran', 40, 40], ['Jenish', 40, 40], ['Ajay', 40, 40], ['Sivanesh', 40, 40], ['Sree', 0, 0]];
@@ -544,6 +784,33 @@
     function pendOf(p) { var t = +p.pend || 0; S.sessions.forEach(function (s) { var r = s.rows[p.id]; if (r) t += (r.due || 0) + (r.ducks || 0) * S.fee - (r.paid || 0) }); return t }
     function sessNet(s) { var c = 0, x = 0, i = 0; for (var k in s.rows) c += s.rows[k].paid || 0; (s.inc || []).forEach(function (a) { i += +a.amt || 0 }); (s.exp || []).forEach(function (a) { x += +a.amt || 0 }); return { c: c, i: i, x: x, net: c + i - x } }
     function cash() { var t = +S.opening || 0; S.sessions.forEach(function (s) { t += sessNet(s).net }); S.dues.forEach(function (d) { if (d.got) t += +d.amt || 0 }); return t }
+    function monthlySummary() {
+      var by = {};
+      function ensure(ym) {
+        if (!by[ym]) by[ym] = { ym: ym, players: 0, otherInc: 0, teamInc: 0, inc: 0, exp: 0, weeks: 0, items: [] };
+        return by[ym];
+      }
+      S.sessions.forEach(function (s) {
+        var ym = (s.date || '').slice(0, 7); if (!ym) return;
+        var m = ensure(ym), n = sessNet(s);
+        m.weeks += 1; m.players += n.c; m.otherInc += n.i; m.inc += n.c + n.i; m.exp += n.x;
+        if (n.c) m.items.push({ date: s.date, label: 'Player collections', amt: n.c, type: 'inc' });
+        (s.inc || []).forEach(function (x) { m.items.push({ date: s.date, label: x.label || 'Other income', amt: +x.amt || 0, type: 'inc' }) });
+        (s.exp || []).forEach(function (x) { m.items.push({ date: s.date, label: x.label || 'Expense', amt: +x.amt || 0, type: 'exp' }) });
+      });
+      S.dues.forEach(function (d) {
+        if (!d.got) return;
+        var ym = d.got.slice(0, 7); if (!ym) return;
+        var m = ensure(ym), a = +d.amt || 0;
+        m.teamInc += a; m.inc += a;
+        m.items.push({ date: d.got, label: 'Team due: ' + d.name, amt: a, type: 'inc' });
+      });
+      return Object.keys(by).sort().reverse().map(function (k) {
+        var m = by[k]; m.net = m.inc - m.exp;
+        m.items.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0 });
+        return m;
+      });
+    }
 
     var CF = function () { try { return JSON.parse(localStorage.getItem('cf_cfg') || 'null') } catch (x) { return null } };
     var hdr = function (c, extra) { var h = { apikey: c.k, Authorization: 'Bearer ' + c.k }; for (var k in extra) h[k] = extra[k]; return h };
@@ -602,11 +869,31 @@
       var owe = pend.reduce(function (a, b) { return a + b.v }, 0);
       var recv = S.dues.filter(function (d) { return !d.got }).reduce(function (a, d) { return a + (+d.amt || 0) }, 0);
       var last = S.sessions[S.sessions.length - 1];
-      var h = '<div class="card"><div class="mut">Team cash in hand</div><div class="big">' + R(cash()) + '</div><div class="mut">Opening ' + R(S.opening) + ' on ' + fd(S.openingDate) + '</div><div class="row2"><button class="b" data-act="pdf">📄 Export PDF report</button></div></div>';
+      var months = monthlySummary();
+      var h = '<div class="card"><div class="cash-row"><div class="mut">Team cash in hand</div><button class="b" data-act="pdf">📄 Export PDF report</button></div><div class="big">' + R(cash()) + '</div><div class="mut">Opening ' + R(S.opening) + ' on ' + fd(S.openingDate) + '</div></div>';
+      if (last) {
+        var n = sessNet(last);
+        h += '<div class="card"><div class="mhead"><b>Last week</b><span class="mut">' + fd(last.date) + '</span></div><div class="mgrid"><div class="mbox"><span class="mut">Collected</span><b class="pos">' + R(n.c + n.i) + '</b></div><div class="mbox"><span class="mut">Spent</span><b class="neg">' + R(n.x) + '</b></div><div class="mbox"><span class="mut">Net</span><b class="' + (n.net < 0 ? 'neg' : 'pos') + '">' + R(n.net) + '</b></div></div></div>';
+      }
       h += '<div class="g2"><div class="card"><div class="mut">Players owe</div><div class="big" style="font-size:22px">' + R(owe) + '</div></div><div class="card"><div class="mut">Teams owe us</div><div class="big" style="font-size:22px">' + R(recv) + '</div></div></div>';
-      if (last) { var n = sessNet(last); h += '<div class="card"><div class="mut">Last week · ' + fd(last.date) + '</div><div>Collected ' + R(n.c + n.i) + ' · Spent ' + R(n.x) + ' · <b class="' + (n.net < 0 ? 'neg' : 'pos') + '">Net ' + R(n.net) + '</b></div></div>' }
+      var mCards = months.length ? months.map(function (m) {
+        var tot = m.inc + m.exp, inW = tot ? Math.round(m.inc / tot * 100) : 50, exW = tot ? (100 - inW) : 50;
+        var meta = []; if (m.weeks) meta.push(m.weeks + (m.weeks == 1 ? ' week' : ' weeks')); if (m.teamInc) meta.push('team dues ' + R(m.teamInc));
+        return '<div class="card"><div class="mhead"><div><b>' + e(fm(m.ym)) + '</b>' + (meta.length ? '<div class="mut">' + meta.join(' · ') + '</div>' : '') + '</div><span class="pill ' + (m.net < 0 ? 'neg' : 'pos') + '">Net ' + (m.net > 0 ? '+' : '') + R(m.net) + '</span></div>' +
+          '<div class="mgrid"><div class="mbox"><span class="mut">Income</span><b class="pos">' + R(m.inc) + '</b></div><div class="mbox"><span class="mut">Expense</span><b class="neg">' + R(m.exp) + '</b></div><div class="mbox"><span class="mut">Net</span><b class="' + (m.net < 0 ? 'neg' : 'pos') + '">' + R(m.net) + '</b></div></div>' +
+          (tot ? '<div class="mbar"><div class="mbar-in" style="width:' + inW + '%"></div><div class="mbar-ex" style="width:' + exW + '%"></div></div>' : '') +
+          (m.items.length ? '<details class="mdet"><summary>View breakdown (' + m.items.length + ')</summary>' + m.items.map(function (it) {
+            return '<div class="line"><span>' + e(it.label) + '<div class="mut">' + fd(it.date) + '</div></span><b class="' + (it.type == 'inc' ? 'pos' : 'neg') + '">' + (it.type == 'inc' ? '+' : '−') + R(Math.abs(it.amt)) + '</b></div>';
+          }).join('') + '</details>' : '') + '</div>';
+      }).join('') : '<div class="card mut">No monthly income or expense yet. Save a week or mark a team due as received.</div>';
+      h += '<h2>Monthly income &amp; expense' + (months.length > 2 ? '<span style="float:right;text-transform:none;letter-spacing:0;font-weight:500">Scroll (' + months.length + ')</span>' : '') + '</h2>' + (months.length > 2 ? '<div class="mscroll">' + mCards + '</div>' : mCards);
       h += '<h2>Pending from players</h2><div class="card">' + (pend.length ? '<div class="pg">' + pend.map(function (x) { return '<div class="pi"><span>' + e(x.n) + '</span><b class="' + (x.v > 0 ? 'neg' : 'pos') + '">' + (x.v > 0 ? R(x.v) : 'advance ' + R(-x.v)) + '</b></div>' }).join('') + '</div>' : '<span class="mut">Nobody owes anything 🎉</span>') + '</div>';
-      h += '<h2>Money to receive from other teams</h2><div class="card">' + S.dues.map(function (d) { return '<div class="line"><span>' + e(d.name) + ' <b>' + R(d.amt) + '</b>' + (d.got ? '<div class="mut">received ' + fd(d.got) + '</div>' : '') + '</span>' + (d.got ? '<button class="s" data-act="undue" data-id="' + d.id + '">Undo</button>' : '<button class="s" data-act="gotdue" data-id="' + d.id + '">Received</button>') + '</div>' }).join('') +
+      h += '<h2>Money to receive from other teams</h2><div class="card">' + (S.dues.length ? S.dues.map(function (d) {
+        if (d.id == editDueId) {
+          return '<div class="due-edit"><div class="row2"><input class="t" id="edn" placeholder="Team name" value="' + e(d.name) + '"><input type="number" id="eda" inputmode="numeric" min="1" placeholder="₹" value="' + e(d.amt) + '"></div><div class="row2"><button class="b" style="padding:7px 12px;font-size:13.5px" data-act="savedue" data-id="' + d.id + '">Save</button><button class="s" data-act="canceldue">Cancel</button></div></div>';
+        }
+        return '<div class="line due-line"><div class="due-info"><div class="due-top"><span>' + e(d.name) + '</span><b>' + R(d.amt) + '</b></div>' + (d.got ? '<div class="mut">received ' + fd(d.got) + '</div>' : '') + '</div><div class="acts"><button class="s ic" data-act="editdue" data-id="' + d.id + '" aria-label="Edit" title="Edit"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button class="x ic" data-act="deldue" data-id="' + d.id + '" aria-label="Delete" title="Delete">✕</button><div class="due-menu"><button class="s ic" data-act="menudue" data-id="' + d.id + '" aria-label="More actions" aria-expanded="' + (menuDueId == d.id ? 'true' : 'false') + '" title="More"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>' + (menuDueId == d.id ? '<div class="menu-pop">' + (d.got ? '<button data-act="undue" data-id="' + d.id + '">↩ Undo received</button>' : '<button data-act="gotdue" data-id="' + d.id + '">✓ Received</button>') + '</div>' : '') + '</div></div></div>';
+      }).join('') : '<div class="mut">No team dues recorded</div>') +
         '<div class="row2"><input class="t" id="dn" placeholder="Team name"><input type="number" id="da" inputmode="numeric" placeholder="₹"><button class="s" data-act="adddue">Add</button></div></div>';
       return h;
     }
@@ -651,7 +938,7 @@
       S.sessions.slice().reverse().forEach(function (s) {
         var n = sessNet(s);
         var rows = S.players.filter(function (p) { var r = s.rows[p.id]; return r && (r.due || r.ducks || r.paid) }).map(function (p) { var r = s.rows[p.id]; return '<div class="line"><span>' + e(p.name) + '</span><span class="mut">santha ' + r.due + ' · ducks ' + r.ducks + ' · <b>paid ' + r.paid + '</b></span></div>' }).join('');
-        h += '<details class="card"><summary><b>' + fd(s.date) + '</b> — <span class="' + (n.net < 0 ? 'neg' : 'pos') + '">Net ' + R(n.net) + '</span><div class="mut">Collected ' + R(n.c + n.i) + ' · Spent ' + R(n.x) + '</div></summary>' + rows +
+        h += '<details class="card"><summary><b>' + fd(s.date) + '</b><div class="mgrid"><div class="mbox"><span class="mut">Collected</span><b class="pos">' + R(n.c + n.i) + '</b></div><div class="mbox"><span class="mut">Spent</span><b class="neg">' + R(n.x) + '</b></div><div class="mbox"><span class="mut">Net</span><b class="' + (n.net < 0 ? 'neg' : 'pos') + '">' + R(n.net) + '</b></div></div></summary>' + rows +
           (s.exp || []).map(function (x) { return '<div class="line"><span>Spent: ' + e(x.label) + '</span><b class="neg">' + R(x.amt) + '</b></div>' }).join('') +
           (s.inc || []).map(function (x) { return '<div class="line"><span>Income: ' + e(x.label) + '</span><b class="pos">' + R(x.amt) + '</b></div>' }).join('') +
           '<div class="row2"><button class="x" data-act="delw" data-id="' + s.id + '">Delete this week</button></div></details>'
@@ -682,6 +969,9 @@
       var pe = S.players.map(function (p) { return { n: p.name, v: pendOf(p) } }).filter(function (x) { return x.v != 0 }).sort(function (a, b) { return b.v - a.v });
       H('Pending from players'); if (!pe.length) L('Nobody owes anything'); pe.forEach(function (x) { L(x.n, (x.v < 0 ? 'advance ' : '') + M(Math.abs(x.v))) });
       H('Money to receive from other teams'); S.dues.forEach(function (x) { L(x.name + (x.got ? ' (received ' + fd(x.got) + ')' : ''), M(x.amt)) });
+      var ms = monthlySummary();
+      H('Monthly income & expense'); if (!ms.length) L('No monthly transactions yet');
+      ms.forEach(function (m) { L(fm(m.ym), 'Income ' + M(m.inc) + '  |  Expense ' + M(m.exp) + '  |  Net ' + M(m.net), 1) });
       H('Weekly history'); if (!S.sessions.length) L('No weeks saved yet');
       S.sessions.slice().reverse().forEach(function (s) {
         var n = sessNet(s); y += 1; L(fd(s.date), 'Collected ' + M(n.c + n.i) + '  |  Spent ' + M(n.x) + '  |  Net ' + M(n.net), 1);
@@ -690,10 +980,17 @@
       });
       d.save('team-fund-' + today() + '.pdf'); st.textContent = '✓ PDF ready';
     }
+    function closeDueMenu() {
+      if (!menuDueId) return;
+      menuDueId = null;
+      var mp = document.querySelector('.menu-pop'); if (mp) mp.remove();
+      var mb = document.querySelector('[data-act="menudue"][aria-expanded="true"]'); if (mb) mb.setAttribute('aria-expanded', 'false');
+    }
     var armed = {};
     document.addEventListener('click', async function (ev) {
+      if (menuDueId && !ev.target.closest('.due-menu')) closeDueMenu();
       var b = ev.target.closest('button'); if (!b) return;
-      if (b.dataset.tab) { tab = b.dataset.tab; if (tab == 'week' && !D) newDraft(); render(); return }
+      if (b.dataset.tab) { tab = b.dataset.tab; editDueId = null; menuDueId = null; if (tab == 'week' && !D) newDraft(); render(); return }
       var a = b.dataset.act, i = +b.dataset.i, id = b.dataset.id; if (!a) return;
       if (a == 'dp' || a == 'dm') { var r = D.rows[i]; if (!r.came) return; r.ducks = Math.max(0, r.ducks + (a == 'dp' ? 1 : -1)); document.getElementById('dk' + i).textContent = r.ducks; totals() }
       else if (a == 'allc' || a == 'nonec') { D.rows.forEach(function (r) { applyCame(r, a == 'allc') }); render() }
@@ -705,12 +1002,26 @@
         S.sessions.sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : 0 });
         D = null; tab = 'home'; render(); save()
       }
-      else if (a == 'gotdue') { S.dues.find(function (d) { return d.id == id }).got = today(); render(); save() }
-      else if (a == 'undue') { S.dues.find(function (d) { return d.id == id }).got = ''; render(); save() }
-      else if (a == 'adddue') { var n = document.getElementById('dn').value.trim(), m = +document.getElementById('da').value; if (n && m) { S.dues.push({ id: uid(), name: n, amt: m, got: '' }); render(); save() } }
-      else if (a == 'delw' || a == 'delp') {
+      else if (a == 'menudue') { menuDueId = (menuDueId == id ? null : id); render() }
+      else if (a == 'gotdue') { S.dues.find(function (d) { return d.id == id }).got = today(); editDueId = null; menuDueId = null; render(); save() }
+      else if (a == 'undue') { S.dues.find(function (d) { return d.id == id }).got = ''; editDueId = null; menuDueId = null; render(); save() }
+      else if (a == 'adddue') { var n = document.getElementById('dn').value.trim(), m = +document.getElementById('da').value; if (n && m) { S.dues.push({ id: uid(), name: n, amt: m, got: '' }); editDueId = null; menuDueId = null; render(); save() } }
+      else if (a == 'editdue') { editDueId = id; menuDueId = null; render(); var inp = document.getElementById('edn'); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length) } }
+      else if (a == 'canceldue') { editDueId = null; menuDueId = null; render() }
+      else if (a == 'savedue') {
+        var dnEl = document.getElementById('edn'), daEl = document.getElementById('eda');
+        var n = dnEl ? dnEl.value.trim() : '', m = daEl ? +daEl.value : 0;
+        if (!n) { if (dnEl) dnEl.focus(); return }
+        if (!(m > 0)) { if (daEl) daEl.focus(); return }
+        var due = S.dues.find(function (d) { return d.id == id });
+        if (due) { due.name = n; due.amt = m }
+        editDueId = null; menuDueId = null; render(); save();
+      }
+      else if (a == 'delw' || a == 'delp' || a == 'deldue') {
         var k = a + id; if (!armed[k]) { armed[k] = 1; b.textContent = 'Tap again to confirm'; setTimeout(function () { delete armed[k]; if (b.isConnected) b.textContent = a == 'delw' ? 'Delete this week' : '✕' }, 3000); return }
+        delete armed[k];
         if (a == 'delw') S.sessions = S.sessions.filter(function (s) { return s.id != id });
+        else if (a == 'deldue') { S.dues = S.dues.filter(function (d) { return d.id != id }); if (editDueId == id) editDueId = null; if (menuDueId == id) menuDueId = null }
         else { if (S.sessions.some(function (s) { return s.rows[id] })) { b.textContent = 'Has history'; return } S.players = S.players.filter(function (p) { return p.id != id }); if (D) D.rows = D.rows.filter(function (r) { return r.pid != id }) }
         render(); save()
       }
@@ -736,6 +1047,15 @@
       if (t.id == 'fee' || t.id == 'op') { if (t.id == 'fee') S.fee = +t.value || 0; else S.opening = +t.value || 0; clearTimeout(window._t); window._t = setTimeout(save, 600); return }
       if (t.dataset.l) { D[t.dataset.l][+t.dataset.i][t.dataset.k] = t.value; totals(); return }
       if (t.dataset.k == 'paid') { var r = D.rows[+t.dataset.i]; if (!r) return; r.paid = Math.max(0, +t.value || 0); totals() }
+    });
+    document.addEventListener('keydown', function (ev) {
+      var t = ev.target;
+      if (t && (t.id == 'edn' || t.id == 'eda')) {
+        if (ev.key == 'Enter') { ev.preventDefault(); var sb = document.querySelector('[data-act="savedue"]'); if (sb) sb.click() }
+        else if (ev.key == 'Escape') { editDueId = null; render() }
+      } else if (ev.key == 'Escape' && menuDueId) {
+        closeDueMenu();
+      }
     });
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('./sw.js').catch(function () { });
