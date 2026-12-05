@@ -777,7 +777,41 @@
         dues: [['Kandhi colony', 1200], ['Aathikaatuvilai', 400], ['Gilli Tamilans', 400]].map(function (d) { return { id: uid(), name: d[0], amt: d[1], got: '' } })
       };
     }
-    function norm() { if (S && (S.weekly == null || S.weekly === '')) S.weekly = 20 }
+    function mergeSessionInto(target, src) {
+      if (!target.rows) target.rows = {};
+      var srMap = src.rows || {};
+      for (var pid in srMap) {
+        var sr = srMap[pid]; if (!sr) continue;
+        var tr = target.rows[pid] || (target.rows[pid] = { due: 0, ducks: 0, paid: 0 });
+        tr.due = (+tr.due || 0) + (+sr.due || 0);
+        tr.ducks = (+tr.ducks || 0) + (+sr.ducks || 0);
+        tr.paid = (+tr.paid || 0) + (+sr.paid || 0);
+      }
+      target.exp = (target.exp || []).concat((src.exp || []).map(function (x) { return { label: x.label || 'Expense', amt: +x.amt || 0 } }));
+      target.inc = (target.inc || []).concat((src.inc || []).map(function (x) { return { label: x.label || 'Income', amt: +x.amt || 0 } }));
+    }
+    function norm() {
+      if (!S) return false;
+      if (S.weekly == null || S.weekly === '') S.weekly = 20;
+      if (!Array.isArray(S.sessions)) S.sessions = [];
+      var byDate = {}, out = [], changed = false;
+      S.sessions.forEach(function (s) {
+        if (!s) { changed = true; return }
+        var d = s.date || '';
+        if (d && byDate[d]) {
+          mergeSessionInto(byDate[d], s);
+          changed = true;
+        } else {
+          if (d) byDate[d] = s;
+          out.push(s);
+        }
+      });
+      if (changed) {
+        out.sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : 0 });
+        S.sessions = out;
+      }
+      return changed;
+    }
     function pendOf(p) { var t = +p.pend || 0; S.sessions.forEach(function (s) { var r = s.rows[p.id]; if (r) t += (r.due || 0) + (r.ducks || 0) * S.fee - (r.paid || 0) }); return t }
     function paidOf(p) { var t = 0; S.sessions.forEach(function (s) { var r = s.rows[p.id]; if (r) t += +r.paid || 0 }); return t }
     function sessNet(s) { var c = 0, x = 0, i = 0; for (var k in s.rows) c += s.rows[k].paid || 0; (s.inc || []).forEach(function (a) { i += +a.amt || 0 }); (s.exp || []).forEach(function (a) { x += +a.amt || 0 }); return { c: c, i: i, x: x, net: c + i - x } }
@@ -820,8 +854,8 @@
       if (c) { try { got = await cloudGet(c) } catch (x) { saveMsg = '⚠ Cloud not reachable' } }
       if (!got) { try { var t = localStorage.getItem('cricketfund'); if (t) got = JSON.parse(t) } catch (x) { } }
       S = got || seed();
-      norm();
-      if (!got) save();
+      var changed = norm();
+      if (!got || changed) save();
       render();
     }
     async function save() {
@@ -898,9 +932,9 @@
 
     function vWeek() {
       syncDraft();
-      var h = '<div class="card"><label class="mut">Match date</label> <input type="date" id="dd" max="' + today() + '" value="' + D.date + '"></div>';
+      var h = '<div class="card"><label class="mut">Match date</label> <input type="date" id="dd" max="' + today() + '" value="' + D.date + '"><div class="mut" id="ddh" style="margin-top:4px"></div></div>';
       h += '<div class="mut" style="margin:-4px 2px 8px">Tick who came (' + R(S.weekly) + ' Santha, Paid defaults to ₹0). Any unpaid Santha or Duck fine is added to Pending from players.</div>';
-      h += '<div class="row2" style="margin:0 0 10px"><button class="s" data-act="allc">All came</button><button class="s" data-act="nonec">None</button></div>';
+      h += '<div class="row2" style="margin:0 0 10px;align-items:center"><button class="s" data-act="allc">All came</button><button class="s" data-act="nonec">None</button><span class="mut" id="selcnt" style="margin-left:auto;font-weight:600"></span></div>';
       h += '<div class="card"><div class="hd"><span>Came</span><span>Santha</span><span>Ducks (₹' + S.fee + ')</span><span>Paid</span></div>';
       D.rows.forEach(function (r, i) {
         var p = S.players.find(function (x) { return x.id == r.pid }); if (!p) return;
@@ -915,9 +949,10 @@
       return h;
     }
     function totals() {
-      var c = 0, x = 0, i = 0;
+      var c = 0, x = 0, i = 0, came = 0, totP = 0;
       D.rows.forEach(function (r, k) {
         c += +r.paid || 0; var p = S.players.find(function (q) { return q.id == r.pid }); if (!p) return;
+        totP++; if (r.came) came++;
         var el = document.getElementById('pe' + k); if (el) {
           var old = pendOf(p), a = old + (+r.due || 0) + r.ducks * S.fee - (+r.paid || 0);
           var nextTxt = a > 0 ? 'owe ' + R(a) : (a < 0 ? 'adv ' + R(-a) : 'clear ✓');
@@ -927,7 +962,12 @@
       });
       D.exp.forEach(function (a) { x += +a.amt || 0 }); D.inc.forEach(function (a) { i += +a.amt || 0 });
       var net = c + i - x;
-      document.getElementById('bar').innerHTML = '<div><div><div class="mut">In ' + R(c + i) + ' · Out ' + R(x) + '</div><b>Cash after: ' + R(cash() + net) + '</b></div><button class="b" data-act="save">Save week</button></div>';
+      var hasSame = S.sessions.some(function (s) { return s.date == D.date });
+      var dh = document.getElementById('ddh');
+      if (dh) dh.textContent = hasSame ? 'Record for ' + fd(D.date) + ' already exists — saving will update that record.' : '';
+      var sc = document.getElementById('selcnt');
+      if (sc) sc.textContent = 'Selected: ' + came + ' / ' + totP;
+      document.getElementById('bar').innerHTML = '<div><div><div class="mut" style="font-size:13px">In <strong class="pos" style="font-size:15px">' + R(c + i) + '</strong> · Out <strong class="neg" style="font-size:15px">' + R(x) + '</strong></div><b>Cash after: ' + R(cash() + net) + '</b></div><button class="b" data-act="save">' + (hasSame ? 'Update week' : 'Save week') + '</button></div>';
     }
 
     function vHist() {
@@ -1166,9 +1206,17 @@
       else if (a == 'ax') { D[b.dataset.l].push({ label: '', amt: '' }); render() }
       else if (a == 'rx') { D[b.dataset.l].splice(i, 1); render() }
       else if (a == 'save') {
+        var dt = clampDate(D.date);
         var rows = {}; D.rows.forEach(function (r) { rows[r.pid] = { due: +r.due || 0, ducks: r.ducks, paid: +r.paid || 0 } });
-        S.sessions.push({ id: uid(), date: clampDate(D.date), rows: rows, exp: D.exp.filter(function (x) { return +x.amt }).map(function (x) { return { label: x.label || 'Expense', amt: +x.amt } }), inc: D.inc.filter(function (x) { return +x.amt }).map(function (x) { return { label: x.label || 'Income', amt: +x.amt } }) });
-        S.sessions.sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : 0 });
+        var exp = D.exp.filter(function (x) { return +x.amt }).map(function (x) { return { label: x.label || 'Expense', amt: +x.amt } });
+        var inc = D.inc.filter(function (x) { return +x.amt }).map(function (x) { return { label: x.label || 'Income', amt: +x.amt } });
+        var existing = S.sessions.find(function (s) { return s.date == dt });
+        if (existing) {
+          mergeSessionInto(existing, { rows: rows, exp: exp, inc: inc });
+        } else {
+          S.sessions.push({ id: uid(), date: dt, rows: rows, exp: exp, inc: inc });
+          S.sessions.sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : 0 });
+        }
         D = null; tab = 'home'; render(); save()
       }
       else if (a == 'menudue') { menuDueId = (menuDueId == id ? null : id); render() }
@@ -1206,13 +1254,13 @@
     });
     document.addEventListener('change', function (ev) {
       var t = ev.target;
-      if (t.id == 'dd') { D.date = clampDate(t.value); if (t.value !== D.date) t.value = D.date; return }
+      if (t.id == 'dd') { D.date = clampDate(t.value); if (t.value !== D.date) t.value = D.date; totals(); return }
       if (t.dataset && t.dataset.k == 'came' && D) { applyCame(D.rows[+t.dataset.i], t.checked); render(); return }
       if (t.id == 'rs' && t.files[0]) { var f = new FileReader(); f.onload = function () { try { var o = JSON.parse(f.result); if (o && o.players && o.sessions) { S = o; norm(); D = null; render(); save() } } catch (x) { } }; f.readAsText(t.files[0]) }
     });
     document.addEventListener('input', function (ev) {
       var t = ev.target;
-      if (t.id == 'dd') { if (t.value) { D.date = clampDate(t.value); if (t.value !== D.date) t.value = D.date } return }
+      if (t.id == 'dd') { if (t.value) { D.date = clampDate(t.value); if (t.value !== D.date) t.value = D.date; totals() } return }
       if (t.id == 'wk') { S.weekly = +t.value || 0; if (D) D.rows.forEach(function (r) { r.due = r.came ? (+S.weekly || 0) : 0 }); clearTimeout(window._t); window._t = setTimeout(save, 600); return }
       if (t.id == 'fee' || t.id == 'op') { if (t.id == 'fee') S.fee = +t.value || 0; else S.opening = +t.value || 0; clearTimeout(window._t); window._t = setTimeout(save, 600); return }
       if (t.dataset.l) { D[t.dataset.l][+t.dataset.i][t.dataset.k] = t.value; totals(); return }
