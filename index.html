@@ -972,7 +972,7 @@
 
     function vHist() {
       if (!S.sessions.length) return '<div class="card mut">No weeks saved yet. Use “New week” after each match day.</div>';
-      var h = '<div class="row2" style="margin:0 0 10px"><button class="b" data-act="pdf">📄 Export PDF</button><button class="s" data-act="csv">⬇ CSV</button></div>';
+      var h = '';
       S.sessions.slice().reverse().forEach(function (s) {
         var n = sessNet(s);
         var rows = S.players.filter(function (p) { var r = s.rows[p.id]; return r && (r.due || r.ducks || r.paid) }).map(function (p) { var r = s.rows[p.id]; return '<div class="line"><span>' + e(p.name) + '</span><span class="mut">santha ' + r.due + ' · ducks ' + r.ducks + ' · <b>paid ' + r.paid + '</b></span></div>' }).join('');
