@@ -760,6 +760,66 @@
         max-height: 340px
       }
     }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 18, 13, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50
+    }
+
+    .modal-bg[hidden] {
+      display: none
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 360px;
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24)
+    }
+
+    .modal h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--mut)
+    }
+
+    .modal-acts {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end
+    }
+
+    button.xd {
+      background: var(--bad);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font: inherit;
+      font-size: 13.5px;
+      font-weight: 600
+    }
+
+    button.xd:active {
+      transform: scale(0.97)
+    }
   </style>
 </head>
 
@@ -771,9 +831,10 @@
     <div id="app"></div>
   </div>
   <div class="bar" id="bar" hidden></div>
+  <div class="modal-bg" id="modal" hidden></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
-    var S, D, ED = null, editSessId = null, tab = 'home', saveMsg = '', editDueId = null, menuDueId = null;
+    var S, D, ED = null, editSessId = null, tab = 'home', saveMsg = '', editDueId = null, menuDueId = null, pendingTab = null;
     var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) };
     var R = function (n) { n = Math.round(+n || 0); return (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN') };
     var uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
@@ -929,6 +990,66 @@
         if (!editSessId) r.due = r.came ? (+S.weekly || 0) : 0;
         return r;
       });
+    }
+    function hasWeekChanges() {
+      if (tab !== 'week') return false;
+      var d = activeDraft();
+      if (!d) return false;
+      var orig = editingSession();
+      var hasItem = function (x) { return (x.label || '').trim() !== '' || (+x.amt || 0) !== 0 };
+      if (orig) {
+        if (d.date !== orig.date) return true;
+        var rowsChanged = d.rows.some(function (r) {
+          var sr = orig.rows && orig.rows[r.pid];
+          var od = sr ? (+sr.due || 0) : 0;
+          var ok = sr ? (+sr.ducks || 0) : 0;
+          var op = sr ? (+sr.paid || 0) : 0;
+          return (+r.due || 0) !== od || (+r.ducks || 0) !== ok || (+r.paid || 0) !== op;
+        });
+        if (rowsChanged) return true;
+        var sameItems = function (cur, base) {
+          var a = (cur || []).filter(hasItem), b = (base || []).filter(hasItem);
+          if (a.length !== b.length) return false;
+          for (var i = 0; i < a.length; i++) {
+            if ((a[i].label || '').trim() !== (b[i].label || '').trim() || (+a[i].amt || 0) !== (+b[i].amt || 0)) return false;
+          }
+          return true;
+        };
+        if (!sameItems(d.exp, orig.exp)) return true;
+        if (!sameItems(d.inc, orig.inc)) return true;
+        return false;
+      }
+      if (d.date && d.date !== today()) return true;
+      if (d.rows.some(function (r) { return r.came || (+r.due || 0) > 0 || (+r.ducks || 0) > 0 || (+r.paid || 0) > 0 })) return true;
+      if ((d.exp || []).some(hasItem) || (d.inc || []).some(hasItem)) return true;
+      return false;
+    }
+    function switchTab(nextTab, discardDraft) {
+      if (discardDraft) D = null;
+      tab = nextTab;
+      exitEditSession();
+      editDueId = null;
+      menuDueId = null;
+      if (tab == 'week' && !D) newDraft();
+      render();
+    }
+    function openLeaveConfirm(nextTab) {
+      pendingTab = nextTab;
+      var orig = editingSession();
+      var title = orig ? 'Discard week edits?' : 'Discard unsaved changes?';
+      var msg = orig
+        ? 'You have unsaved edits for ' + fd(orig.date) + '. Leave without saving?'
+        : 'You have unsaved changes on New week. Leave without saving?';
+      var m = document.getElementById('modal');
+      m.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ctitle"><h3 id="ctitle">' + e(title) + '</h3><p>' + e(msg) + '</p><div class="modal-acts"><button class="s" data-act="staytab">Stay</button><button class="xd" data-act="leavetab">Discard &amp; leave</button></div></div>';
+      m.hidden = false;
+      var sb = m.querySelector('[data-act="staytab"]');
+      if (sb) sb.focus();
+    }
+    function closeLeaveConfirm() {
+      pendingTab = null;
+      var m = document.getElementById('modal');
+      if (m) { m.hidden = true; m.innerHTML = '' }
     }
     function render() {
       norm();
@@ -1274,10 +1395,19 @@
     }
     var armed = {};
     document.addEventListener('click', async function (ev) {
+      if (pendingTab && ev.target.id === 'modal') { closeLeaveConfirm(); return }
       if (menuDueId && !ev.target.closest('.due-menu')) closeDueMenu();
       var b = ev.target.closest('button'); if (!b) return;
-      if (b.dataset.tab) { tab = b.dataset.tab; exitEditSession(); editDueId = null; menuDueId = null; if (tab == 'week' && !D) newDraft(); render(); return }
+      if (b.dataset.tab) {
+        var nextTab = b.dataset.tab;
+        if (nextTab === tab) return;
+        if (tab === 'week' && hasWeekChanges()) { openLeaveConfirm(nextTab); return }
+        switchTab(nextTab);
+        return;
+      }
       var a = b.dataset.act, i = +b.dataset.i, id = b.dataset.id; if (!a) return;
+      if (a == 'staytab') { closeLeaveConfirm(); return }
+      if (a == 'leavetab') { var nt = pendingTab; closeLeaveConfirm(); if (nt) switchTab(nt, true); return }
       var d = activeDraft();
       if (a == 'dp' || a == 'dm') { if (!d) return; var r = d.rows[i]; if (!r || !r.came) return; r.ducks = Math.max(0, r.ducks + (a == 'dp' ? 1 : -1)); document.getElementById('dk' + i).textContent = r.ducks; totals() }
       else if (a == 'allc' || a == 'nonec') { if (!d) return; d.rows.forEach(function (r) { applyCame(r, a == 'allc') }); render() }
@@ -1368,7 +1498,9 @@
     });
     document.addEventListener('keydown', function (ev) {
       var t = ev.target;
-      if (t && (t.id == 'edn' || t.id == 'eda')) {
+      if (ev.key == 'Escape' && pendingTab) {
+        closeLeaveConfirm();
+      } else if (t && (t.id == 'edn' || t.id == 'eda')) {
         if (ev.key == 'Enter') { ev.preventDefault(); var sb = document.querySelector('[data-act="savedue"]'); if (sb) sb.click() }
         else if (ev.key == 'Escape') { editDueId = null; render() }
       } else if (ev.key == 'Escape' && menuDueId) {
