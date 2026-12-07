@@ -820,6 +820,56 @@
     button.xd:active {
       transform: scale(0.97)
     }
+
+    .stage {
+      overflow-x: clip;
+      touch-action: pan-y;
+      min-height: 60vh
+    }
+
+    #app.slide-next,
+    #app.slide-prev {
+      will-change: transform, opacity
+    }
+
+    #app.slide-next {
+      animation: slideFromRight 0.24s cubic-bezier(0.22, 1, 0.36, 1)
+    }
+
+    #app.slide-prev {
+      animation: slideFromLeft 0.24s cubic-bezier(0.22, 1, 0.36, 1)
+    }
+
+    @keyframes slideFromLeft {
+      from {
+        opacity: 0.35;
+        transform: translateX(-44px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    @keyframes slideFromRight {
+      from {
+        opacity: 0.35;
+        transform: translateX(44px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #app.slide-next,
+      #app.slide-prev {
+        animation: none
+      }
+    }
   </style>
 </head>
 
@@ -828,12 +878,14 @@
     <span id="stat"></span>
     <h1>Team Fund</h1>
     <div class="tabs" id="tabs"></div>
-    <div id="app"></div>
+    <div class="stage"><div id="app"></div></div>
   </div>
   <div class="bar" id="bar" hidden></div>
   <div class="modal-bg" id="modal" hidden></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
+    var TABS = [['home', 'Home'], ['week', 'New week'], ['hist', 'History'], ['ppl', 'Setup']];
+    var TAB_IDS = TABS.map(function (t) { return t[0] });
     var S, D, ED = null, editSessId = null, tab = 'home', saveMsg = '', editDueId = null, menuDueId = null, pendingTab = null;
     var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) };
     var R = function (n) { n = Math.round(+n || 0); return (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN') };
@@ -1025,6 +1077,11 @@
       return false;
     }
     function switchTab(nextTab, discardDraft) {
+      var prevIdx = TAB_IDS.indexOf(tab);
+      var nextIdx = TAB_IDS.indexOf(nextTab);
+      var animCls = (prevIdx !== -1 && nextIdx !== -1 && prevIdx !== nextIdx)
+        ? (nextIdx > prevIdx ? 'slide-next' : 'slide-prev')
+        : '';
       if (discardDraft) D = null;
       tab = nextTab;
       exitEditSession();
@@ -1032,6 +1089,17 @@
       menuDueId = null;
       if (tab == 'week' && !D) newDraft();
       render();
+      if (animCls) {
+        var appEl = document.getElementById('app');
+        if (appEl) {
+          appEl.style.transition = '';
+          appEl.style.transform = '';
+          appEl.classList.remove('slide-next', 'slide-prev');
+          void appEl.offsetWidth;
+          appEl.classList.add(animCls);
+        }
+      }
+      if (prevIdx !== nextIdx) window.scrollTo(0, 0);
     }
     function openLeaveConfirm(nextTab) {
       pendingTab = nextTab;
@@ -1053,8 +1121,7 @@
     }
     function render() {
       norm();
-      var T = [['home', 'Home'], ['week', 'New week'], ['hist', 'History'], ['ppl', 'Setup']];
-      document.getElementById('tabs').innerHTML = T.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (tab == t[0] ? 'on' : '') + '">' + t[1] + '</button>' }).join('');
+      document.getElementById('tabs').innerHTML = TABS.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (tab == t[0] ? 'on' : '') + '">' + t[1] + '</button>' }).join('');
       var f = { home: vHome, week: vWeek, hist: vHist, ppl: vPpl }[tab];
       document.getElementById('app').innerHTML = f();
       document.getElementById('bar').hidden = tab != 'week';
@@ -1507,6 +1574,90 @@
         closeDueMenu();
       }
     });
+    (function () {
+      var appEl = document.getElementById('app');
+      if (!appEl) return;
+      appEl.addEventListener('animationend', function () {
+        appEl.classList.remove('slide-next', 'slide-prev');
+      });
+      var st = null;
+      function resetDrag(animate) {
+        if (animate) {
+          appEl.style.transition = 'transform 0.18s cubic-bezier(0.22, 1, 0.36, 1)';
+          appEl.style.transform = 'translateX(0px)';
+          setTimeout(function () {
+            if (!st && appEl.style.transform === 'translateX(0px)') {
+              appEl.style.transition = '';
+              appEl.style.transform = '';
+            }
+          }, 190);
+        } else {
+          appEl.style.transition = '';
+          appEl.style.transform = '';
+        }
+        st = null;
+      }
+      document.addEventListener('touchstart', function (ev) {
+        if (pendingTab || ev.touches.length !== 1) { st = null; return }
+        var target = ev.target;
+        if (target && target.closest('.tabs, .bar, #modal, .menu-pop, textarea, select, input:not([type="checkbox"])')) {
+          st = null; return;
+        }
+        var t = ev.touches[0];
+        st = { x: t.clientX, y: t.clientY, dx: 0, dy: 0, locked: false, aborted: false };
+      }, { passive: true });
+      document.addEventListener('touchmove', function (ev) {
+        if (!st || st.aborted || ev.touches.length !== 1) return;
+        var t = ev.touches[0];
+        st.dx = t.clientX - st.x;
+        st.dy = t.clientY - st.y;
+        if (!st.locked) {
+          var adx = Math.abs(st.dx), ady = Math.abs(st.dy);
+          if (ady > 10 && ady >= adx) { st.aborted = true; return }
+          if (adx > 14 && adx > ady * 1.25) {
+            st.locked = true;
+            appEl.classList.remove('slide-next', 'slide-prev');
+            appEl.style.transition = 'none';
+          } else return;
+        }
+        var idx = TAB_IDS.indexOf(tab);
+        var atBound = (st.dx < 0 && idx >= TAB_IDS.length - 1) || (st.dx > 0 && idx <= 0);
+        var offset = atBound
+          ? Math.max(-20, Math.min(20, st.dx * 0.12))
+          : Math.max(-64, Math.min(64, st.dx * 0.32));
+        appEl.style.transform = 'translateX(' + offset.toFixed(1) + 'px)';
+      }, { passive: true });
+      document.addEventListener('touchend', function () {
+        if (!st) return;
+        var cur = st;
+        st = null;
+        if (cur.aborted || !cur.locked) {
+          if (appEl.style.transform) resetDrag(true);
+          return;
+        }
+        var adx = Math.abs(cur.dx), ady = Math.abs(cur.dy);
+        var idx = TAB_IDS.indexOf(tab);
+        var nextIdx = cur.dx < 0 ? idx + 1 : idx - 1;
+        if (adx < 52 || adx <= ady * 1.25 || nextIdx < 0 || nextIdx >= TAB_IDS.length) {
+          resetDrag(true);
+          return;
+        }
+        var nextTab = TAB_IDS[nextIdx];
+        if (tab === 'week' && hasWeekChanges()) {
+          resetDrag(true);
+          openLeaveConfirm(nextTab);
+          return;
+        }
+        appEl.style.transition = '';
+        appEl.style.transform = '';
+        closeDueMenu();
+        switchTab(nextTab);
+      }, { passive: true });
+      document.addEventListener('touchcancel', function () {
+        if (!st) return;
+        resetDrag(st.locked);
+      }, { passive: true });
+    })();
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
       navigator.serviceWorker.register('./sw.js').catch(function () { });
     }
