@@ -700,6 +700,110 @@
       line-height: 1.4
     }
 
+    details.card>summary {
+      list-style: none
+    }
+
+    details.card>summary::-webkit-details-marker {
+      display: none
+    }
+
+    .hhead {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px
+    }
+
+    .hdate {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0
+    }
+
+    .hdate>b {
+      font-size: 15px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .hchev {
+      flex: none;
+      color: var(--mut);
+      transition: transform .15s ease
+    }
+
+    details[open]>summary .hchev {
+      transform: rotate(90deg)
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 616px;
+      background: var(--tx);
+      color: var(--card);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      z-index: 40;
+      font-size: 13.5px;
+      font-weight: 500
+    }
+
+    .toast[hidden] {
+      display: none
+    }
+
+    .toast button {
+      background: var(--ac);
+      color: var(--acx);
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      flex: none
+    }
+
+    .toast button:active {
+      transform: scale(0.97)
+    }
+
+    .trash-box {
+      margin-top: 16px;
+      border-style: dashed
+    }
+
+    .trash-box>summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--mut)
+    }
+
+    .trash-item {
+      padding: 10px 0;
+      border-top: 1px solid var(--bd)
+    }
+
+    .trash-item .mhead b {
+      font-size: 14.5px
+    }
+
     @media (max-width: 520px) {
       .w {
         padding: 10px
@@ -882,11 +986,12 @@
   </div>
   <div class="bar" id="bar" hidden></div>
   <div class="modal-bg" id="modal" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script>
     var TABS = [['home', 'Home'], ['week', 'New week'], ['hist', 'History'], ['ppl', 'Setup']];
     var TAB_IDS = TABS.map(function (t) { return t[0] });
-    var S, D, ED = null, editSessId = null, tab = 'home', saveMsg = '', editDueId = null, menuDueId = null, pendingTab = null;
+    var S, D, ED = null, editSessId = null, tab = 'home', saveMsg = '', editDueId = null, menuDueId = null, pendingTab = null, TRASH_DAYS = 30, lastDeletedId = null, toastTimer = null, pendingRestoreId = null;
     var e = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) };
     var R = function (n) { n = Math.round(+n || 0); return (n < 0 ? '−' : '') + '₹' + Math.abs(n).toLocaleString('en-IN') };
     var uid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
@@ -900,6 +1005,7 @@
         v: 1, fee: 10, duckOn: true, weekly: 20, opening: 4656, openingDate: '2026-11-22',
         players: P.map(function (p) { return { id: uid(), name: p[0], rate: p[1], pend: p[2] } }),
         sessions: [],
+        trash: [],
         dues: [['Kandhi colony', 1200], ['Aathikaatuvilai', 400], ['Gilli Tamilans', 400]].map(function (d) { return { id: uid(), name: d[0], amt: d[1], got: '' } })
       };
     }
@@ -923,7 +1029,18 @@
       if (S.weekly == null || S.weekly === '') S.weekly = 20;
       if (S.duckOn === undefined) S.duckOn = (+S.fee || 0) > 0;
       if (!Array.isArray(S.sessions)) S.sessions = [];
-      var byDate = {}, out = [], changed = false;
+      if (!Array.isArray(S.trash)) S.trash = [];
+      else {
+        var cutoff = Date.now() - TRASH_DAYS * 86400000;
+        var keptTrash = S.trash.filter(function (s) {
+          if (!s || !s.id) return false;
+          if (!s.deletedAt) return true;
+          var ts = Date.parse(s.deletedAt);
+          return isNaN(ts) || ts >= cutoff;
+        });
+        if (keptTrash.length !== S.trash.length) { S.trash = keptTrash; changed = true }
+      }
+      var byDate = {}, out = [], changed = changed || false;
       S.sessions.forEach(function (s) {
         if (!s) { changed = true; return }
         var d = s.date || '';
@@ -946,6 +1063,29 @@
     function paidOf(p) { var t = 0; S.sessions.forEach(function (s) { var r = s.rows[p.id]; if (r) t += +r.paid || 0 }); return t }
     function sessNet(s) { var c = 0, x = 0, i = 0; for (var k in s.rows) c += s.rows[k].paid || 0; (s.inc || []).forEach(function (a) { i += +a.amt || 0 }); (s.exp || []).forEach(function (a) { x += +a.amt || 0 }); return { c: c, i: i, x: x, net: c + i - x } }
     function cash() { var t = +S.opening || 0; S.sessions.forEach(function (s) { t += sessNet(s).net }); S.dues.forEach(function (d) { if (d.got) t += +d.amt || 0 }); return t }
+    function sessionBalances() {
+      var bal = {}, run = +S.opening || 0, dueIdx = 0;
+      var sorted = S.sessions.slice().sort(function (a, b) {
+        return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+      });
+      var gotDues = S.dues
+        .filter(function (d) { return !!d.got })
+        .sort(function (a, b) { return a.got < b.got ? -1 : a.got > b.got ? 1 : 0 });
+      sorted.forEach(function (s) {
+        while (dueIdx < gotDues.length && gotDues[dueIdx].got < s.date) {
+          run += +gotDues[dueIdx].amt || 0;
+          dueIdx++;
+        }
+        var prev = run;
+        while (dueIdx < gotDues.length && gotDues[dueIdx].got <= s.date) {
+          run += +gotDues[dueIdx].amt || 0;
+          dueIdx++;
+        }
+        run += sessNet(s).net;
+        bal[s.id] = { prev: prev, end: run };
+      });
+      return bal;
+    }
     function monthlySummary() {
       var by = {};
       function ensure(ym) {
@@ -1087,7 +1227,7 @@
       exitEditSession();
       editDueId = null;
       menuDueId = null;
-      if (tab == 'week' && !D) newDraft();
+      if (tab == 'week') { hideToast(); if (!D) newDraft() }
       render();
       if (animCls) {
         var appEl = document.getElementById('app');
@@ -1118,6 +1258,70 @@
       pendingTab = null;
       var m = document.getElementById('modal');
       if (m) { m.hidden = true; m.innerHTML = '' }
+    }
+    function cloneSession(s) {
+      return JSON.parse(JSON.stringify(s));
+    }
+    function hideToast() {
+      if (toastTimer) { clearTimeout(toastTimer); toastTimer = null }
+      lastDeletedId = null;
+      var t = document.getElementById('toast');
+      if (t) { t.hidden = true; t.innerHTML = '' }
+    }
+    function showUndoToast(s) {
+      if (toastTimer) clearTimeout(toastTimer);
+      var t = document.getElementById('toast');
+      if (!t) return;
+      t.innerHTML = '<span>Deleted <b>' + fd(s.date) + '</b></span><button data-act="undodelw" data-id="' + s.id + '">Undo</button>';
+      t.hidden = false;
+      toastTimer = setTimeout(hideToast, 8000);
+    }
+    function trashWeek(id) {
+      var s = S.sessions.find(function (x) { return x.id == id });
+      if (!s) return;
+      var copy = cloneSession(s);
+      copy.deletedAt = new Date().toISOString();
+      S.trash = (S.trash || []).filter(function (x) { return x && x.id != id });
+      S.trash.unshift(copy);
+      S.sessions = S.sessions.filter(function (x) { return x.id != id });
+      lastDeletedId = copy.id;
+      render();
+      save();
+      showUndoToast(copy);
+    }
+    function openRestoreMergeConfirm(item, conflict) {
+      pendingRestoreId = item.id;
+      var m = document.getElementById('modal');
+      m.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="ctitle"><h3 id="ctitle">Week already exists</h3><p>A week for ' + e(fd(conflict.date)) + ' is already in History. Merge the deleted week back into it?</p><div class="modal-acts"><button class="s" data-act="cancelmerge">Cancel</button><button class="b" data-act="confirmmerge">Merge &amp; restore</button></div></div>';
+      m.hidden = false;
+      var cb = m.querySelector('[data-act="cancelmerge"]');
+      if (cb) cb.focus();
+    }
+    function closeRestoreMergeConfirm() {
+      pendingRestoreId = null;
+      var m = document.getElementById('modal');
+      if (m) { m.hidden = true; m.innerHTML = '' }
+    }
+    function restoreWeek(id, forceMerge) {
+      var item = (S.trash || []).find(function (x) { return x && x.id == id });
+      if (!item) { hideToast(); return }
+      var conflict = S.sessions.find(function (s) { return s.date == item.date });
+      if (conflict && !forceMerge) {
+        openRestoreMergeConfirm(item, conflict);
+        return;
+      }
+      var restored = cloneSession(item);
+      delete restored.deletedAt;
+      if (conflict) {
+        mergeSessionInto(conflict, restored);
+      } else {
+        S.sessions.push(restored);
+        S.sessions.sort(function (p, q) { return p.date < q.date ? -1 : p.date > q.date ? 1 : 0 });
+      }
+      S.trash = S.trash.filter(function (x) { return x && x.id != id });
+      if (lastDeletedId == id) hideToast();
+      render();
+      save();
     }
     function render() {
       norm();
@@ -1236,16 +1440,29 @@
     }
 
     function vHist() {
-      if (!S.sessions.length) return '<div class="card mut">No weeks saved yet. Use “New week” after each match day.</div>';
-      var h = '';
-      S.sessions.slice().reverse().forEach(function (s) {
-        var n = sessNet(s), showSessDucks = (s.fee == null || +s.fee > 0);
-        var rows = S.players.filter(function (p) { var r = s.rows[p.id]; return r && (r.due || r.ducks || r.paid) }).map(function (p) { var r = s.rows[p.id]; return '<div class="line"><span>' + e(p.name) + '</span><span class="mut">santha ' + r.due + ((showSessDucks || r.ducks > 0) ? ' · ducks ' + r.ducks : '') + ' · <b>paid ' + r.paid + '</b></span></div>' }).join('');
-        h += '<details class="card"><summary><b>' + fd(s.date) + '</b><div class="mgrid"><div class="mbox"><span class="mut">Collected</span><b class="pos">' + R(n.c + n.i) + '</b></div><div class="mbox"><span class="mut">Spent</span><b class="neg">' + R(n.x) + '</b></div><div class="mbox"><span class="mut">Net</span><b class="' + (n.net < 0 ? 'neg' : 'pos') + '">' + R(n.net) + '</b></div></div></summary>' + rows +
-          (s.exp || []).map(function (x) { return '<div class="line"><span>Spent: ' + e(x.label) + '</span><b class="neg">' + R(x.amt) + '</b></div>' }).join('') +
-          (s.inc || []).map(function (x) { return '<div class="line"><span>Income: ' + e(x.label) + '</span><b class="pos">' + R(x.amt) + '</b></div>' }).join('') +
-          '<div class="row2" style="flex-wrap:wrap"><button class="wa" style="padding:7px 12px" data-act="wwa" data-id="' + s.id + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.5-.1-1.1-.3-1.8-.7-3.1-1.3-5.1-4.5-5.3-4.7-.1-.2-1.3-1.7-1.3-3.2s.8-2.3 1.1-2.6c.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5.3.6.9 2.2 1 2.4.1.2.1.4 0 .6-.1.2-.2.4-.3.5l-.5.6c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.6 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.5-.2.8-.1.3.1 2 .9 2.3 1.1.3.2.6.2.7.4.1.2.1 1-.1 1.6Z"/></svg>Share PDF</button><button class="s" style="display:inline-flex;align-items:center;gap:6px" data-act="editw" data-id="' + s.id + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit</button><button class="x" style="margin-left:auto" data-act="delw" data-id="' + s.id + '">Delete this week</button></div></details>'
-      });
+      var h = '', bal = sessionBalances();
+      var chev = '<svg class="hchev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+      if (!S.sessions.length) {
+        h += '<div class="card mut">No weeks saved yet. Use “New week” after each match day.</div>';
+      } else {
+        S.sessions.slice().reverse().forEach(function (s) {
+          var n = sessNet(s), showSessDucks = (s.fee == null || +s.fee > 0);
+          var endBal = bal[s.id] ? bal[s.id].end : cash();
+          var rows = S.players.filter(function (p) { var r = s.rows[p.id]; return r && (r.due || r.ducks || r.paid) }).map(function (p) { var r = s.rows[p.id]; return '<div class="line"><span>' + e(p.name) + '</span><span class="mut">santha ' + r.due + ((showSessDucks || r.ducks > 0) ? ' · ducks ' + r.ducks : '') + ' · <b>paid ' + r.paid + '</b></span></div>' }).join('');
+          h += '<details class="card"><summary><div class="hhead"><span class="hdate">' + chev + '<b>' + fd(s.date) + '</b></span><span class="pill ' + (endBal < 0 ? 'neg' : 'pos') + '">In hand ' + R(endBal) + '</span></div><div class="mgrid"><div class="mbox"><span class="mut">Collected</span><b class="pos">' + R(n.c + n.i) + '</b></div><div class="mbox"><span class="mut">Spent</span><b class="neg">' + R(n.x) + '</b></div><div class="mbox"><span class="mut">Net</span><b class="' + (n.net < 0 ? 'neg' : 'pos') + '">' + R(n.net) + '</b></div></div></summary>' + rows +
+            (s.exp || []).map(function (x) { return '<div class="line"><span>Spent: ' + e(x.label) + '</span><b class="neg">' + R(x.amt) + '</b></div>' }).join('') +
+            (s.inc || []).map(function (x) { return '<div class="line"><span>Income: ' + e(x.label) + '</span><b class="pos">' + R(x.amt) + '</b></div>' }).join('') +
+            '<div class="row2" style="flex-wrap:wrap"><button class="wa" style="padding:7px 12px" data-act="wwa" data-id="' + s.id + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1-.5-.1-1.1-.3-1.8-.7-3.1-1.3-5.1-4.5-5.3-4.7-.1-.2-1.3-1.7-1.3-3.2s.8-2.3 1.1-2.6c.3-.3.6-.4.8-.4h.6c.2 0 .5-.1.7.5.3.6.9 2.2 1 2.4.1.2.1.4 0 .6-.1.2-.2.4-.3.5l-.5.6c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.2 1.4 2.6 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.5-.2.8-.1.3.1 2 .9 2.3 1.1.3.2.6.2.7.4.1.2.1 1-.1 1.6Z"/></svg>Share PDF</button><button class="s" style="display:inline-flex;align-items:center;gap:6px" data-act="editw" data-id="' + s.id + '"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Edit</button><button class="x" style="margin-left:auto" data-act="delw" data-id="' + s.id + '">Delete this week</button></div></details>'
+        });
+      }
+      if (S.trash && S.trash.length) {
+        h += '<details class="card trash-box"><summary><span class="hdate">' + chev + 'Recently deleted (' + S.trash.length + ')</span><span class="mut" style="font-size:12px">Kept ' + TRASH_DAYS + ' days</span></summary>' +
+          S.trash.map(function (s) {
+            var n = sessNet(s), delDate = s.deletedAt ? fd(String(s.deletedAt).slice(0, 10)) : '';
+            return '<div class="trash-item"><div class="mhead"><div><b>' + fd(s.date) + '</b><div class="mut">' + (delDate ? 'Deleted ' + delDate + ' · ' : '') + 'In ' + R(n.c + n.i) + ' · Out ' + R(n.x) + ' · Net ' + R(n.net) + '</div></div></div>' +
+              '<div class="row2"><button class="s" data-act="restw" data-id="' + s.id + '">↩ Restore</button><button class="x" style="margin-left:auto" data-act="purgew" data-id="' + s.id + '">Delete forever</button></div></div>';
+          }).join('') + '</details>';
+      }
       return h;
     }
 
@@ -1463,6 +1680,7 @@
     var armed = {};
     document.addEventListener('click', async function (ev) {
       if (pendingTab && ev.target.id === 'modal') { closeLeaveConfirm(); return }
+      if (pendingRestoreId && ev.target.id === 'modal') { closeRestoreMergeConfirm(); return }
       if (menuDueId && !ev.target.closest('.due-menu')) closeDueMenu();
       var b = ev.target.closest('button'); if (!b) return;
       if (b.dataset.tab) {
@@ -1475,6 +1693,9 @@
       var a = b.dataset.act, i = +b.dataset.i, id = b.dataset.id; if (!a) return;
       if (a == 'staytab') { closeLeaveConfirm(); return }
       if (a == 'leavetab') { var nt = pendingTab; closeLeaveConfirm(); if (nt) switchTab(nt, true); return }
+      if (a == 'cancelmerge') { closeRestoreMergeConfirm(); return }
+      if (a == 'confirmmerge') { var rid = pendingRestoreId; closeRestoreMergeConfirm(); if (rid) restoreWeek(rid, true); return }
+      if (a == 'undodelw' || a == 'restw') { restoreWeek(id, false); return }
       var d = activeDraft();
       if (a == 'dp' || a == 'dm') { if (!d) return; var r = d.rows[i]; if (!r || !r.came) return; r.ducks = Math.max(0, r.ducks + (a == 'dp' ? 1 : -1)); document.getElementById('dk' + i).textContent = r.ducks; totals() }
       else if (a == 'allc' || a == 'nonec') { if (!d) return; d.rows.forEach(function (r) { applyCame(r, a == 'allc') }); render() }
@@ -1530,19 +1751,20 @@
         if (due) { due.name = n; due.amt = m }
         editDueId = null; menuDueId = null; render(); save();
       }
-      else if (a == 'delw' || a == 'delp' || a == 'deldue') {
-        var k = a + id; if (!armed[k]) { armed[k] = 1; b.textContent = 'Tap again to confirm'; setTimeout(function () { delete armed[k]; if (b.isConnected) b.textContent = a == 'delw' ? 'Delete this week' : '✕' }, 3000); return }
+      else if (a == 'delw' || a == 'purgew' || a == 'delp' || a == 'deldue') {
+        var k = a + id; if (!armed[k]) { armed[k] = 1; b.textContent = 'Tap again to confirm'; setTimeout(function () { delete armed[k]; if (b.isConnected) b.textContent = a == 'delw' ? 'Delete this week' : (a == 'purgew' ? 'Delete forever' : '✕') }, 3000); return }
         delete armed[k];
-        if (a == 'delw') S.sessions = S.sessions.filter(function (s) { return s.id != id });
+        if (a == 'delw') { trashWeek(id); return }
+        else if (a == 'purgew') { S.trash = (S.trash || []).filter(function (s) { return s && s.id != id }); if (lastDeletedId == id) hideToast() }
         else if (a == 'deldue') { S.dues = S.dues.filter(function (d) { return d.id != id }); if (editDueId == id) editDueId = null; if (menuDueId == id) menuDueId = null }
-        else { if (S.sessions.some(function (s) { return s.rows[id] })) { b.textContent = 'Has history'; return } S.players = S.players.filter(function (p) { return p.id != id }); if (D) D.rows = D.rows.filter(function (r) { return r.pid != id }) }
+        else { if (S.sessions.some(function (s) { return s.rows[id] })) { b.textContent = 'Has history'; return } if ((S.trash || []).some(function (s) { return s.rows && s.rows[id] })) { b.textContent = 'In trash'; return } S.players = S.players.filter(function (p) { return p.id != id }); if (D) D.rows = D.rows.filter(function (r) { return r.pid != id }) }
         render(); save()
       }
       else if (a == 'addp') { var n = document.getElementById('pn').value.trim(); if (n) { var idn = uid(); S.players.push({ id: idn, name: n, rate: 0, pend: 0 }); if (D) D.rows.push(blankRow(idn)); render(); save() } }
       else if (a == 'pdf') { await makePdf() }
       else if (a == 'wwa') { var s = S.sessions.find(function (x) { return x.id == id }); if (s) await sharePdf(s) }
       else if (a == 'bk') { dlFile('team-fund-backup-' + today() + '.json', JSON.stringify(S), 'application/json') }
-      else if (a == 'cfg') { var u = document.getElementById('cu').value.trim().replace(/\/$/, ''), k = document.getElementById('ck').value.trim(); if (u && k) { localStorage.setItem('cf_cfg', JSON.stringify({ u: u, k: k })); try { var g = await cloudGet({ u: u, k: k }); if (g) { S = g; norm(); exitEditSession(); D = null; saveMsg = '✓ Loaded from cloud' } else await save() } catch (x) { saveMsg = '⚠ Check URL/key/table' } render() } else { localStorage.removeItem('cf_cfg'); saveMsg = 'Cloud off'; render() } }
+      else if (a == 'cfg') { var u = document.getElementById('cu').value.trim().replace(/\/$/, ''), k = document.getElementById('ck').value.trim(); if (u && k) { localStorage.setItem('cf_cfg', JSON.stringify({ u: u, k: k })); try { var g = await cloudGet({ u: u, k: k }); if (g) { S = g; norm(); exitEditSession(); hideToast(); D = null; saveMsg = '✓ Loaded from cloud' } else await save() } catch (x) { saveMsg = '⚠ Check URL/key/table' } render() } else { localStorage.removeItem('cf_cfg'); saveMsg = 'Cloud off'; render() } }
       else if (a == 'csv') {
         var L = ['Date,Player,Santha due,Ducks,Paid']; S.sessions.forEach(function (s) { S.players.forEach(function (p) { var r = s.rows[p.id]; if (r) L.push([s.date, '"' + p.name.replace(/"/g, '""') + '"', r.due, r.ducks, r.paid].join(',')) }); (s.exp || []).forEach(function (x) { L.push([s.date, '"Expense: ' + String(x.label).replace(/"/g, '""') + '"', '', '', -x.amt].join(',')) }) });
         dlFile('team-fund-history.csv', L.join('\n'), 'text/csv')
@@ -1553,7 +1775,7 @@
       if (t.id == 'duckOn') { S.duckOn = !!t.checked; if (!S.duckOn && D) D.rows.forEach(function (r) { r.ducks = 0 }); render(); save(); return }
       if (t.id == 'dd' && d) { d.date = clampDate(t.value); if (t.value !== d.date) t.value = d.date; totals(); return }
       if (t.dataset && t.dataset.k == 'came' && d) { applyCame(d.rows[+t.dataset.i], t.checked); render(); return }
-      if (t.id == 'rs' && t.files[0]) { var f = new FileReader(); f.onload = function () { try { var o = JSON.parse(f.result); if (o && o.players && o.sessions) { S = o; norm(); exitEditSession(); D = null; render(); save() } } catch (x) { } }; f.readAsText(t.files[0]) }
+      if (t.id == 'rs' && t.files[0]) { var f = new FileReader(); f.onload = function () { try { var o = JSON.parse(f.result); if (o && o.players && o.sessions) { S = o; norm(); exitEditSession(); hideToast(); D = null; render(); save() } } catch (x) { } }; f.readAsText(t.files[0]) }
     });
     document.addEventListener('input', function (ev) {
       var t = ev.target, d = activeDraft();
@@ -1567,6 +1789,8 @@
       var t = ev.target;
       if (ev.key == 'Escape' && pendingTab) {
         closeLeaveConfirm();
+      } else if (ev.key == 'Escape' && pendingRestoreId) {
+        closeRestoreMergeConfirm();
       } else if (t && (t.id == 'edn' || t.id == 'eda')) {
         if (ev.key == 'Enter') { ev.preventDefault(); var sb = document.querySelector('[data-act="savedue"]'); if (sb) sb.click() }
         else if (ev.key == 'Escape') { editDueId = null; render() }
@@ -1598,9 +1822,9 @@
         st = null;
       }
       document.addEventListener('touchstart', function (ev) {
-        if (pendingTab || ev.touches.length !== 1) { st = null; return }
+        if (pendingTab || pendingRestoreId || ev.touches.length !== 1) { st = null; return }
         var target = ev.target;
-        if (target && target.closest('.tabs, .bar, #modal, .menu-pop, textarea, select, input:not([type="checkbox"])')) {
+        if (target && target.closest('.tabs, .bar, #modal, .toast, .menu-pop, textarea, select, input:not([type="checkbox"])')) {
           st = null; return;
         }
         var t = ev.touches[0];
